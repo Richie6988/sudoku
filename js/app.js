@@ -4,7 +4,7 @@
   const E = window.SudokuEngine;
   const DIFFS = E.DIFFS;
   const $ = (id) => document.getElementById(id);
-  const VERSION = '1.0.0';
+  const VERSION = '1.1.0';
 
   /* ================= Utilitaires ================= */
   function h(tag, attrs, html) {
@@ -282,6 +282,7 @@
     $('dailyState').className = 'daily-state' + (done ? ' done' : '');
     $('dailyState').innerHTML = done ? '<svg class="ic"><use href="#i-check"/></svg>' : '';
   };
+  function savePick() { S.last = { n: pick.n, diff: pick.diff }; save(true); }
   function renderPicker() {
     document.querySelectorAll('#sizeSeg button').forEach((b) => b.classList.toggle('on', +b.dataset.size === pick.n));
     const max = E.MAX_DIFF[pick.n];
@@ -292,14 +293,14 @@
       const b = h('button', { class: 'diff' + (i === pick.diff ? ' on' : '') },
         '<span class="bars">' + [0, 1, 2, 3, 4, 5].map((k) => '<i' + (k <= i ? ' class="f"' : '') + '></i>').join('') + '</span>' + name);
       if (i > max) b.disabled = true;
-      b.addEventListener('click', () => { pick.diff = i; fx.tap(); renderPicker(); });
+      b.addEventListener('click', () => { pick.diff = i; savePick(); fx.tap(); renderPicker(); });
       list.appendChild(b);
     });
   }
   $('sizeSeg').addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
-    pick.n = +b.dataset.size; fx.tap(); renderPicker();
+    pick.n = +b.dataset.size; if (pick.diff > E.MAX_DIFF[pick.n]) pick.diff = E.MAX_DIFF[pick.n]; savePick(); fx.tap(); renderPicker();
   });
   $('playBtn').addEventListener('click', () => newGame({ n: pick.n, diff: pick.diff }));
   $('resumeCard').addEventListener('click', () => { if (S.current) { loadGame(S.current); show('game'); } });
@@ -369,6 +370,7 @@
     $('gameSub').textContent = game.n + '×' + game.n + ' · ' + game.code;
     $('timerBtn').classList.toggle('notime', !S.settings.timer);
     buildPad();
+    gameZoom.reset();
     setPaused(false);
     renderGame();
   };
@@ -592,6 +594,7 @@
 
   $('board').addEventListener('click', (e) => {
     const cell = e.target.closest('.cell');
+    if (gameZoom.consumeClick()) return;
     if (!cell || !game || ui.paused) return;
     if (ui.coach) closeCoach();
     ui.sel = +cell.dataset.c;
@@ -607,6 +610,8 @@
   $('moreBtn').addEventListener('click', () => {
     if (!game) return;
     openMenu([
+      ['Zoomer la grille (+)', () => gameZoom.step(1.5)],
+      ['Dézoomer la grille (−)', () => gameZoom.step(1 / 1.5)],
       ['Remplir toutes les notes', fillNotes],
       ['Rétablir', redo],
       ['Vérifier la grille', () => {
@@ -719,6 +724,84 @@
     document.body.appendChild(box);
     setTimeout(() => box.remove(), 3800);
   }
+
+  /* ================= Zoom du plateau (pincer, glisser, Ctrl+molette) ================= */
+  function makeZoomable(wrap, board) {
+    const z = { s: 1, x: 0, y: 0, moved: false };
+    const pts = new Map();
+    let pan = null, pinch = null;
+    const chip = h('button', { class: 'zoom-chip hidden', 'aria-label': 'Réinitialiser le zoom' });
+    wrap.appendChild(chip);
+    const MAX = 3;
+    function clamp() {
+      const w = board.offsetWidth, lim = w * (z.s - 1);
+      z.x = Math.min(0, Math.max(-lim, z.x));
+      z.y = Math.min(0, Math.max(-lim, z.y));
+    }
+    function apply() {
+      if (z.s <= 1.01) { z.s = 1; z.x = 0; z.y = 0; }
+      clamp();
+      wrap.style.touchAction = z.s > 1 ? 'none' : 'pan-y';
+      board.style.transform = z.s > 1 ? 'translate(' + z.x + 'px,' + z.y + 'px) scale(' + z.s + ')' : '';
+      chip.classList.toggle('hidden', z.s === 1);
+      chip.textContent = z.s.toFixed(1).replace('.', ',') + '× · ↺';
+    }
+    function zoomAt(ns, mx, my) {           // mx,my : point fixe, relatif au cadre
+      ns = Math.min(MAX, Math.max(1, ns));
+      const px = (mx - z.x) / z.s, py = (my - z.y) / z.s;
+      z.x = mx - px * ns; z.y = my - py * ns; z.s = ns;
+      apply();
+    }
+    function local(p) { const r = wrap.getBoundingClientRect(); return { x: p.x - r.left, y: p.y - r.top }; }
+    wrap.addEventListener('pointerdown', (e) => {
+      if (e.target === chip) return;
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pts.size === 1) { z.moved = false; pan = { x: e.clientX, y: e.clientY, zx: z.x, zy: z.y }; }
+      if (pts.size === 2) {
+        const [a, b] = [...pts.values()];
+        const m = local({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+        pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, s: z.s, px: (m.x - z.x) / z.s, py: (m.y - z.y) / z.s };
+        z.moved = true;
+      }
+    });
+    wrap.addEventListener('pointermove', (e) => {
+      if (!pts.has(e.pointerId)) return;
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pinch && pts.size >= 2) {
+        const [a, b] = [...pts.values()];
+        const m = local({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+        const ns = Math.min(MAX, Math.max(1, pinch.s * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d));
+        z.s = ns; z.x = m.x - pinch.px * ns; z.y = m.y - pinch.py * ns;
+        apply();
+      } else if (pan && z.s > 1) {
+        const dx = e.clientX - pan.x, dy = e.clientY - pan.y;
+        if (Math.abs(dx) + Math.abs(dy) > 8) z.moved = true;
+        if (z.moved) { z.x = pan.zx + dx; z.y = pan.zy + dy; apply(); }
+      }
+    });
+    const up = (e) => {
+      pts.delete(e.pointerId);
+      if (pts.size < 2) pinch = null;
+      if (pts.size === 1) { const p = [...pts.values()][0]; pan = { x: p.x, y: p.y, zx: z.x, zy: z.y }; }
+      if (!pts.size) pan = null;
+    };
+    wrap.addEventListener('pointerup', up);
+    wrap.addEventListener('pointercancel', up);
+    wrap.addEventListener('wheel', (e) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      const m = local({ x: e.clientX, y: e.clientY });
+      zoomAt(z.s * (e.deltaY < 0 ? 1.15 : 1 / 1.15), m.x, m.y);
+    }, { passive: false });
+    chip.addEventListener('click', (e) => { e.stopPropagation(); z.s = 1; apply(); });
+    return {
+      reset() { z.s = 1; apply(); },
+      step(f) { const w = board.offsetWidth; zoomAt(z.s * f, w / 2, w / 2); },
+      consumeClick() { const m = z.moved; z.moved = false; return m; },  // vrai si le geste était un zoom/déplacement
+    };
+  }
+  const gameZoom = makeZoomable($('board').parentElement, $('board'));
+  const exZoom = makeZoomable($('exBoard').parentElement, $('exBoard'));
 
   /* ================= Coach en partie ================= */
   function unitCells(units) { const s = new Set(); (units || []).forEach((u) => u.cells.forEach((c) => s.add(c))); return s; }
@@ -876,6 +959,7 @@
   async function loadExercise() {
     const ls = lessonState;
     const token = ++ls.token;
+    exZoom.reset();
     ls.ex = null; ls.hints = 0; ls.fails = 0; ls.solved = false;
     $('exPrompt').className = 'ex-prompt';
     $('exPrompt').textContent = 'Préparation de l\'exercice…';
@@ -914,6 +998,7 @@
   $('exBoard').addEventListener('click', (e) => {
     const ls = lessonState;
     const cell = e.target.closest('.cell');
+    if (exZoom.consumeClick()) return;
     if (!cell || !ls || !ls.ex || ls.solved) return;
     const c = +cell.dataset.c, s = ls.ex.step;
     if (ls.ex.vals[c]) return;
@@ -1017,13 +1102,13 @@
         const seg = h('div', { class: 'seg' });
         s.opts.forEach(([v, l]) => {
           const b = h('button', { class: S.settings[s.k] === v ? 'on' : '' }, l);
-          b.addEventListener('click', () => { S.settings[s.k] = v; save(); applyTheme(); onShow.settings(); });
+          b.addEventListener('click', () => { S.settings[s.k] = v; save(true); applyTheme(); onShow.settings(); });
           seg.appendChild(b);
         });
         row.appendChild(seg);
       } else {
         const sw = h('button', { class: 'switch' + (S.settings[s.k] ? ' on' : ''), role: 'switch', 'aria-checked': String(!!S.settings[s.k]), 'aria-label': s.label });
-        sw.addEventListener('click', () => { S.settings[s.k] = !S.settings[s.k]; save(); onShow.settings(); if (s.k === 'haptics') buzz(15); });
+        sw.addEventListener('click', () => { S.settings[s.k] = !S.settings[s.k]; save(true); onShow.settings(); if (s.k === 'haptics') buzz(15); });
         row.appendChild(sw);
       }
       box.appendChild(row);

@@ -162,7 +162,12 @@ button.card:active { transform: scale(.985); }
 /* ===== Plateau ===== */
 .game-meta { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); padding: 0 4px 8px; }
 .game-meta b { color: var(--ink); font-variant-numeric: tabular-nums; }
-.board-wrap { position: relative; width: 100%; }
+.board-wrap { position: relative; width: 100%; overflow: hidden; border-radius: 14px; touch-action: pan-y; }
+.board-wrap .board { transform-origin: 0 0; will-change: transform; }
+.zoom-chip {
+  position: absolute; top: 8px; right: 8px; z-index: 5; padding: 6px 10px; border-radius: 10px; font-size: 13px; font-weight: 600;
+  background: var(--ink); color: var(--bg); opacity: .85; box-shadow: var(--shadow); font-variant-numeric: tabular-nums;
+}
 .board {
   --n: 9; display: grid; grid-template-columns: repeat(var(--n), 1fr); width: 100%; aspect-ratio: 1;
   background: var(--surface); border: 2px solid var(--line-strong); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow);
