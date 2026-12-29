@@ -4,7 +4,7 @@
   const E = window.SudokuEngine;
   const DIFFS = E.DIFFS;
   const $ = (id) => document.getElementById(id);
-  const VERSION = '1.1.0';
+  const VERSION = '1.2.0';
 
   /* ================= Utilitaires ================= */
   function h(tag, attrs, html) {
@@ -36,7 +36,7 @@
   function defaults() {
     return {
       v: 1,
-      settings: { theme: 'auto', errors: 'instant', highlight: true, autoClean: true, timer: true, haptics: true, sound: false },
+      settings: { theme: 'auto', errors: 'instant', highlight: true, autoClean: true, timer: true, haptics: true, sound: false, chatty: true },
       profile: { xp: 0, streak: 0, bestStreak: 0, lastWinDay: null, created: Date.now() },
       counters: { played: 0, wins: 0, timeTotal: 0, hints: 0, perfect: 0, dailyWins: 0 },
       best: {}, history: [], badges: {}, techs: {}, daily: {}, current: null, last: { n: 9, diff: 2 },
@@ -198,6 +198,7 @@
     if (!g.errors) { mult += 0.25; lines.push(['Sans erreur', '+25 %']); }
     if (!g.hints) { mult += 0.25; lines.push(['Sans indice', '+25 %']); }
     else { const p = Math.min(0.6, g.hints * 0.1); mult -= p; lines.push(['Coach (' + g.hints + ')', '−' + Math.round(p * 100) + ' %']); }
+    if (g.hypoCount) { const p = Math.min(0.2, g.hypoCount * 0.05); mult -= p; lines.push(['Hypothèses (' + g.hypoCount + ')', '−' + Math.round(p * 100) + ' %']); }
     const target = TARGET_MIN[g.diff] * 60 * (g.n === 9 ? 1 : g.n === 6 ? 0.45 : 0.2);
     if (elapsed < target) { const b = 0.5 * (1 - elapsed / target); mult += b; lines.push(['Rapidité', '+' + Math.round(b * 100) + ' %']); }
     const st = Math.min(0.5, 0.05 * liveStreak());
@@ -226,6 +227,8 @@
     { id: 'daily10', em: '🗓️', name: 'Fidèle', desc: '10 défis du jour', t: () => S.counters.dailyWins >= 10 },
     { id: 'sizes', em: '🧩', name: 'Touche-à-tout', desc: 'Terminer un 4×4, un 6×6 et un 9×9', t: () => [4, 6, 9].every((n) => S.history.some((x) => x.n === n)) },
     { id: 'night', em: '🌙', name: 'Oiseau de nuit', desc: 'Finir une grille entre minuit et 5 h', t: (g) => g && new Date().getHours() < 5 },
+    { id: 'pure', em: '🧊', name: 'Logique pure', desc: '9×9 Difficile+ sans indice ni hypothèse', t: (g) => g && g.n === 9 && g.diff >= 3 && !g.hints && !g.hypoCount },
+    { id: 'absurd', em: '🕵️', name: 'Sherlock', desc: 'Suivre une preuve par l\'absurde avec Gaspard', t: () => (S.counters.absurd || 0) >= 1 },
     { id: 'pilot', em: '✈️', name: 'Pilote', desc: 'Découvrir un X-Wing', t: () => tech('xWing').seen + tech('xWing').ex > 0 },
     { id: 'student', em: '📘', name: 'Élève', desc: 'Réussir un exercice de l\'académie', t: () => E.TECH_ORDER.some((x) => tech(x).ex > 0) },
     { id: 'grad', em: '🎓', name: 'Diplômé', desc: 'Maîtriser 5 techniques', t: () => masteredCount() >= 5 },
@@ -357,7 +360,8 @@
   }
   function loadGame(g) {
     game = g;
-    ui.sel = -1; ui.notes = false; ui.coach = null; ui.paused = false;
+    ui.sel = -1; ui.notes = false; ui.paused = false; ui.lastMove = Date.now(); ui.errStreak = 0;
+    if (typeof closeCoach === 'function') closeCoach(true);
   }
   function leaveGame() {
     stopTick();
@@ -373,6 +377,7 @@
     gameZoom.reset();
     setPaused(false);
     renderGame();
+    if (!game.elapsed && Math.random() < 0.5) setTimeout(() => quip('neutral', pickOne(['Bonne chance ! Je suis dans le coin.', 'Que la logique soit avec toi.', 'Appelle-moi si besoin. Gaspard.'])), 600);
   };
 
   /* --- Chronomètre --- */
@@ -416,6 +421,8 @@
       if (r === n - 1) cls.push('eB');
       const v = m.vals[c];
       if (v) cls.push(m.given[c] ? 'given' : 'user');
+      if (v && m.hyp && m.hyp.has(c)) cls.push('hyp');
+      if (hl.chain && hl.chain.has(c)) cls.push('chain');
       if (m.errs && m.errs.has(c)) cls.push('err');
       if (hl.active) {
         if (hl.tgt && hl.tgt.has(c)) cls.push('tgt');
@@ -431,6 +438,7 @@
       if (m.wave && m.wave.has(c)) cls.push('wave');
       let inner = '';
       if (v) inner = '<span class="v">' + v + '</span>';
+      else if (hl.ghosts && hl.ghosts[c]) inner = '<span class="v ghost-h">' + hl.ghosts[c] + '</span>';
       else if (hl.ghost && hl.ghost[0] === c) inner = '<span class="v ghost">' + hl.ghost[1] + '</span>';
       else {
         const ov = hl.cands && hl.cands[c] != null;
@@ -458,7 +466,11 @@
   function wrongSet() {
     const s = new Set();
     if (!game) return s;
-    for (let c = 0; c < game.vals.length; c++) if (game.vals[c] && !game.puzzle[c] && game.vals[c] !== game.solution[c]) s.add(c);
+    const hy = game.hypo;
+    for (let c = 0; c < game.vals.length; c++) {
+      if (hy && game.vals[c] !== hy.vals[c]) continue;   // les paris ne sont pas jugés
+      if (game.vals[c] && !game.puzzle[c] && game.vals[c] !== game.solution[c]) s.add(c);
+    }
     return s;
   }
   function renderGame() {
@@ -468,14 +480,18 @@
       n: game.n, vals: game.vals, given, notes: game.notes, sel: ui.sel,
       highlight: S.settings.highlight,
       errs: S.settings.errors === 'instant' || ui.showErrs ? wrongSet() : null,
-      hl: ui.coach ? ui.coach.hl : null, pop: ui.pop, wave: ui.wave,
+      hl: coach.hl, pop: ui.pop, wave: ui.wave, hyp: hypoCells(),
     });
     ui.pop = -1; ui.wave = null;
     $('timer').textContent = fmtTime(game.elapsed);
     updatePad(); updateMeta();
     $('notesBtn').classList.toggle('on', ui.notes);
     $('notesPill').textContent = ui.notes ? 'ON' : 'OFF';
-    $('undoBtn').disabled = !game.undo.length;
+    $('undoBtn').disabled = !game.undo.length || (game.hypo && game.undo.length <= game.hypo.undoLen);
+    const hy = game.hypo;
+    $('hypoBar').classList.toggle('hidden', !hy);
+    $('hypoBtn').classList.toggle('on', !!hy);
+    if (hy) $('hypoLabel').textContent = hy.anchor ? 'Pari : ' + E.cellName(E.geometry(game.n), hy.anchor[0]) + ' = ' + hy.anchor[1] : 'Pari : joue un chiffre';
   }
   function updateMeta() {
     if (!game) return;
@@ -535,7 +551,15 @@
     if (S.settings.autoClean) for (const p of g.peers[c]) game.notes[p] &= ~(1 << (d - 1));
     commit(before);
     ui.pop = c;
+    if (game.hypo) {
+      if (!game.hypo.anchor) game.hypo.anchor = [c, d];
+      fx.tap(); onMove(true); renderGame(); save();
+      watchHypo();
+      if (game.vals.every((v, i) => v === game.solution[i])) { game.hypo = null; win(); }
+      return;
+    }
     const wrong = d !== game.solution[c];
+    onMove(!wrong || !byUser);
     if (wrong && byUser) {
       game.errors++;
       fx.err();
@@ -564,6 +588,7 @@
   }
   function undo() {
     if (!game || !game.undo.length || game.finished) return;
+    if (game.hypo && game.undo.length <= game.hypo.undoLen) { toast('Abandonne l\'hypothèse pour revenir plus loin'); return; }
     closeCoach();
     const ch = game.undo.pop();
     ch.forEach((x) => { game.vals[x.c] = x.pv; game.notes[x.c] = x.pn; });
@@ -585,7 +610,8 @@
   }
   function fillNotes() {
     if (!game || game.finished) return;
-    const cands = E.candidates(game.n, game.vals.map((v, c) => (v === game.solution[c] || game.puzzle[c] ? v : 0)), game.coachElims);
+    const hc = hypoCells();
+    const cands = E.candidates(game.n, game.vals.map((v, c) => (v === game.solution[c] || game.puzzle[c] || hc.has(c) ? v : 0)), game.coachElims);
     const before = [];
     for (let c = 0; c < cands.length; c++) if (!game.vals[c]) { before.push(snapshot(c)); game.notes[c] = cands[c]; }
     commit(before); renderGame(); save();
@@ -596,7 +622,8 @@
     const cell = e.target.closest('.cell');
     if (gameZoom.consumeClick()) return;
     if (!cell || !game || ui.paused) return;
-    if (ui.coach) closeCoach();
+    if (coach.await) { coach.await(+cell.dataset.c); return; }
+    if (coach.open) closeCoach();
     ui.sel = +cell.dataset.c;
     renderGame();
   });
@@ -627,7 +654,7 @@
       }],
       ['Recommencer la grille', async () => {
         if (!(await confirmBox('Recommencer ?', 'Toutes tes saisies seront effacées. Le chrono continue.', 'Recommencer', true))) return;
-        game.vals = game.puzzle.slice(); game.notes = game.notes.map(() => 0); game.undo = []; game.redo = []; game.coachElims = [];
+        game.vals = game.puzzle.slice(); game.notes = game.notes.map(() => 0); game.undo = []; game.redo = []; game.coachElims = []; game.hypo = null;
         renderGame(); save();
       }],
       ['Abandonner', async () => {
@@ -803,7 +830,7 @@
   const gameZoom = makeZoomable($('board').parentElement, $('board'));
   const exZoom = makeZoomable($('exBoard').parentElement, $('exBoard'));
 
-  /* ================= Coach en partie ================= */
+  /* ================= Gaspard, le génie des grilles ================= */
   function unitCells(units) { const s = new Set(); (units || []).forEach((u) => u.cells.forEach((c) => s.add(c))); return s; }
   function stepHighlight(step, level, n, vals, elims) {
     const g = E.geometry(n);
@@ -817,111 +844,461 @@
     step.elim.forEach(([c, d]) => { hl.rm.add(c); hl.cands[c] = cands[c]; (hl.rmDigits[c] = hl.rmDigits[c] || []).push(d); });
     return hl;
   }
-  function correctVals() { return game.vals.map((v, c) => (v === game.solution[c] ? v : 0)); }
-  function openCoach() {
-    if (!game || game.finished || ui.paused) return;
-    if (ui.coach) { coachMore(); return; }
-    const wrong = [...wrongSet()];
-    if (wrong.length) {
-      const g = E.geometry(game.n);
-      const zone = new Set(g.units[g.boxOf[wrong[0]]].cells);
-      ui.coach = { kind: 'error', level: 1, wrong, zone };
-    } else {
-      const vals = correctVals();
-      const step = E.nextStep(game.n, vals, game.coachElims);
-      if (step) ui.coach = { kind: 'step', level: 1, step, vals };
-      else {
-        const cands = E.candidates(game.n, vals, game.coachElims);
-        let best = -1;
-        for (let c = 0; c < cands.length; c++) if (!vals[c] && (best < 0 || E.pop(cands[c]) < E.pop(cands[best]))) best = c;
-        ui.coach = { kind: 'reveal', level: 3, cell: best };
-      }
-    }
-    game.hints++;
-    renderCoach();
+
+  /* --- Visage --- */
+  function faceSVG(mood) {
+    const eye = (x) => {
+      if (mood === 'happy') return '<path d="M' + (x - 6) + ' 31 Q' + x + ' 24 ' + (x + 6) + ' 31" class="g-line"/>';
+      if (mood === 'laugh') return '<path d="M' + (x - 6) + ' 26 L' + (x + 4) + ' 30 L' + (x - 6) + ' 34" class="g-line"/>';
+      if (mood === 'sly' && x < 32) return '<path d="M' + (x - 6) + ' 31 L' + (x + 6) + ' 31" class="g-line"/>';
+      const r = mood === 'wow' ? 8 : 7;
+      const px = mood === 'think' ? 2.5 : mood === 'sly' ? 2 : 0;
+      const py = mood === 'think' ? -3 : mood === 'sad' ? 2.5 : 0;
+      const pr = mood === 'wow' ? 2.6 : 3.4;
+      return '<g class="g-eye"><ellipse cx="' + x + '" cy="30" rx="' + (r - 1) + '" ry="' + r + '" fill="#fff"/><circle cx="' + (x + px) + '" cy="' + (30 + py) + '" r="' + pr + '" fill="#15161a"/></g>';
+    };
+    const mouths = {
+      neutral: '<path d="M25 44 Q32 49 39 44" class="g-line"/>',
+      happy: '<path d="M22 41 Q32 55 42 41 Z" fill="#15161a"/>',
+      laugh: '<path d="M21 40 Q32 57 43 40 Z" fill="#15161a"/>',
+      think: '<path d="M26 46 L37 44" class="g-line"/>',
+      wow: '<ellipse cx="32" cy="46" rx="4" ry="5" fill="#15161a"/>',
+      sly: '<path d="M24 45 Q34 49 41 41" class="g-line"/>',
+      sad: '<path d="M25 48 Q32 42 39 48" class="g-line"/>',
+    };
+    const brows = mood === 'sad' ? '<path d="M15 20 L27 22 M49 20 L37 22" class="g-line thin"/>'
+      : mood === 'sly' ? '<path d="M36 19 L48 22" class="g-line thin"/>'
+      : mood === 'wow' ? '<path d="M15 17 L27 16 M37 16 L49 17" class="g-line thin"/>' : '';
+    const extra = mood === 'think' ? '<circle cx="56" cy="10" r="2.2" class="g-dot"/><circle cx="61" cy="4" r="1.6" class="g-dot"/>' : '';
+    return '<svg viewBox="0 0 64 64" class="g-svg ' + mood + '"><line x1="32" y1="9" x2="32" y2="3" class="g-ant"/><circle cx="32" cy="3" r="2.6" class="g-tip"/>' +
+      '<rect x="5" y="9" width="54" height="50" rx="17" class="g-body"/>' + brows + eye(22) + eye(42) + (mouths[mood] || mouths.neutral) + extra + '</svg>';
   }
-  function coachMore() {
-    const co = ui.coach;
-    if (!co || co.level >= 3 || co.kind === 'reveal') return;
-    co.level += co.kind === 'error' ? 2 : 1;
-    game.hints++;
-    renderCoach();
-  }
-  function renderCoach() {
-    const co = ui.coach;
+  const MOOD_LABEL = { neutral: 'génie des grilles', happy: 'ravi', laugh: 'hilare', think: 'réfléchit…', wow: 'stupéfait', sly: 'malicieux', sad: 'perplexe' };
+  const pickOne = (a) => a[Math.floor(Math.random() * a.length)];
+
+  /* --- Dialogue --- */
+  const coach = { open: false, hl: null, await: null, typing: null };
+  let quipT = null;
+  function say(mood, text, choices, opts) {
+    opts = opts || {};
+    coach.open = true;
+    coach.hl = opts.hl || null;
+    coach.await = opts.await || null;
+    $('gQuip').classList.add('hidden'); clearTimeout(quipT);
     const sheet = $('coachSheet');
     sheet.classList.remove('hidden');
-    const n = game.n;
-    let title = '', text = '', hl = null, canApply = false;
-    if (co.kind === 'error') {
-      const g = E.geometry(n);
-      if (co.level === 1) {
-        title = 'Une erreur s\'est glissée';
-        text = 'Avant d\'aller plus loin, vérifie le bloc ' + (g.boxOf[co.wrong[0]] + 1) + '. ' + (co.wrong.length > 1 ? 'Il y a ' + co.wrong.length + ' erreurs au total.' : '');
-        hl = { active: true, zone: co.zone };
-      } else {
-        title = co.wrong.length > 1 ? co.wrong.length + ' cases à corriger' : 'Case à corriger';
-        text = 'Ces chiffres ne correspondent pas à la solution : ' + co.wrong.map((c) => E.cellName(g, c)).join(', ') + '. Je peux les effacer.';
-        hl = { active: true, zone: co.zone, rm: new Set(co.wrong) };
-        canApply = true;
-      }
-    } else if (co.kind === 'reveal') {
-      const g = E.geometry(n);
-      title = 'Position très avancée';
-      text = 'Aucune technique de ma bibliothèque ne débloque cette position (elle demande des chaînes ou de l\'essai-erreur). Je peux te révéler la case ' + E.cellName(g, co.cell) + ', la plus contrainte.';
-      hl = { active: true, zone: new Set([co.cell]), tgt: new Set([co.cell]), ghost: [co.cell, game.solution[co.cell]] };
-      canApply = true;
-    } else {
-      const s = co.step;
-      if (co.level === 1) { title = 'Regarde ici'; text = s.hint1; }
-      else if (co.level === 2) { title = s.name; text = s.hint2; }
-      else { title = s.name; text = s.text; canApply = true; tech(s.tech).seen++; }
-      hl = stepHighlight(s, co.level, n, co.vals, game.coachElims);
-    }
-    co.hl = hl;
-    $('coachEyebrow').textContent = co.kind === 'step' ? 'Coach · indice ' + co.level + '/3' : 'Coach';
-    $('coachTitle').textContent = title;
-    $('coachText').textContent = text;
-    $('coachMore').classList.toggle('hidden', co.level >= 3);
-    $('coachApply').classList.toggle('hidden', !canApply);
+    $('gFace').innerHTML = faceSVG(mood);
+    $('gMood').textContent = MOOD_LABEL[mood] || '';
+    // effet machine à écrire
+    const el = $('gText');
+    clearInterval(coach.typing);
+    let i = 0;
+    el.textContent = '';
+    coach.typing = setInterval(() => {
+      i += 2;
+      el.textContent = text.slice(0, i);
+      if (i >= text.length) clearInterval(coach.typing);
+    }, 14);
+    el.onclick = () => { clearInterval(coach.typing); el.textContent = text; };
+    const box = $('gChoices');
+    box.innerHTML = '';
+    box.className = 'g-choices' + (opts.digits ? ' digits' : '');
+    (choices || []).forEach((ch) => {
+      const b = h('button', { class: 'g-chip' + (ch.primary ? ' primary' : '') + (ch.ghost ? ' ghost' : '') }, esc(ch.label));
+      b.addEventListener('click', () => { fx.tap(); ch.fn(); });
+      box.appendChild(b);
+    });
     renderGame();
   }
+  function think(text, then) {
+    say('think', text, []);
+    setTimeout(then, 750 + Math.random() * 600);
+  }
   function closeCoach(silent) {
-    if (!ui.coach) return;
-    ui.coach = null;
+    if (!coach.open) return;
+    coach.open = false; coach.hl = null; coach.await = null;
+    clearInterval(coach.typing);
     $('coachSheet').classList.add('hidden');
     if (!silent) renderGame();
   }
-  function coachApply() {
-    const co = ui.coach;
-    if (!co) return;
-    closeCoach(true);
-    if (co.kind === 'error') {
-      const before = co.wrong.map(snapshot);
-      co.wrong.forEach((c) => { game.vals[c] = 0; });
-      commit(before);
-      renderGame(); save();
-    } else if (co.kind === 'reveal') {
-      ui.sel = co.cell; placeValue(co.cell, game.solution[co.cell], false);
+  const BYE = { label: 'Merci, je continue', ghost: true, fn: () => closeCoach() };
+  function cname(c) { return E.cellName(E.geometry(game.n), c); }
+  function boxOfCell(c) { const g = E.geometry(game.n); return new Set(g.units[g.boxOf[c]].cells); }
+  function hint() { game.hints++; updateMeta(); }
+  function digitChoices(ds, onPick) { return ds.map((d) => ({ label: String(d), fn: () => onPick(d) })); }
+
+  /* Valeurs « sûres » : entrées correctes hors hypothèse. */
+  function baseVals() {
+    const src = game.hypo ? game.hypo.vals : game.vals;
+    return src.map((v, c) => (v && v === game.solution[c] ? v : 0));
+  }
+
+  /* --- Accueil --- */
+  function openCoach() {
+    if (!game || game.finished || ui.paused) return;
+    if (coach.open) { closeCoach(); return; }
+    if (game.hypo) {
+      const a = game.hypo.anchor;
+      say('sly', 'Une hypothèse en cours' + (a ? ' (' + cname(a[0]) + ' = ' + a[1] + ')' : '') + '… Tu veux que je la mette à l\'épreuve ?', [
+        { label: 'Juge mon hypothèse', primary: true, fn: judgeHypo },
+        { label: 'Guide-moi plutôt', fn: guide },
+        BYE,
+      ]);
+      return;
+    }
+    const filled = game.vals.filter((v) => v).length / game.vals.length;
+    const greet = pickOne([
+      'Gaspard, génie des grilles. Je lis dans les sudokus comme dans un livre ouvert. Que veux-tu ?',
+      'Tiens, tiens… tu m\'appelles déjà ? Dis-moi tout.',
+      'Pense à une case… Non, attends. Dis-moi plutôt ce que tu veux.',
+      filled > 0.7 ? 'On approche du but ! Un dernier coup de pouce ?' : 'La grille résiste ? Elle ne me résistera pas longtemps.',
+    ]);
+    say('neutral', greet, [
+      { label: 'Guide-moi', primary: true, fn: guide },
+      { label: 'J\'ai une idée à tester', fn: askIdea },
+      { label: 'Je tente une hypothèse', fn: () => { closeCoach(); startHypo(); } },
+      BYE,
+    ]);
+  }
+
+  /* --- Erreurs : on ne raisonne pas sur du sable --- */
+  function realErrors() {
+    const w = [...wrongSet()];
+    return game.hypo ? w.filter((c) => game.hypo.vals[c]) : w;
+  }
+  function errorTalk(after) {
+    const wrong = realErrors();
+    say('sad', 'Avant tout… une erreur s\'est glissée dans ta grille. Je ne peux pas raisonner sur du sable !', [
+      { label: 'Où ça ?', primary: true, fn: () => {
+        hint();
+        say('sly', 'Fouille le bloc ' + (E.geometry(game.n).boxOf[wrong[0]] + 1) + '.' + (wrong.length > 1 ? ' Et ce n\'est pas la seule…' : ''), [
+          { label: 'Corrige pour moi', fn: () => { hint(); eraseCells(wrong); after(); } },
+          BYE,
+        ], { hl: { active: true, zone: boxOfCell(wrong[0]) } });
+      } },
+      { label: 'Corrige pour moi', fn: () => { hint(); hint(); eraseCells(wrong); after(); } },
+      BYE,
+    ]);
+  }
+  function eraseCells(cells) {
+    const before = cells.map(snapshot);
+    cells.forEach((c) => { game.vals[c] = 0; if (game.hypo) game.hypo.vals[c] = 0; });
+    commit(before); save();
+  }
+
+  /* --- Mode « Guide-moi » --- */
+  function guide() {
+    if (realErrors().length) { errorTalk(guide); return; }
+    const vals = baseVals();
+    const step = E.nextStep(game.n, vals, game.coachElims);
+    if (!step) {
+      const cands = E.candidates(game.n, vals, game.coachElims);
+      let best = -1;
+      for (let c = 0; c < cands.length; c++) if (!vals[c] && (best < 0 || E.pop(cands[c]) < E.pop(cands[best]))) best = c;
+      say('sad', 'Même moi, je sèche sur celle-là. Je te souffle la case ' + cname(best) + ' ?', [
+        { label: 'Souffle-la', primary: true, fn: () => { hint(); closeCoach(true); ui.sel = best; placeValue(best, game.solution[best], false); } },
+        BYE,
+      ], { hl: { active: true, zone: new Set([best]) } });
+      return;
+    }
+    hint();
+    const ctx = { step, vals };
+    const intro = step.level === 0 ? pickOne(['Il y a un coup tout simple qui t\'attend.', 'Facile, celui-là. Ouvre l\'œil !'])
+      : step.level <= 3 ? pickOne(['J\'ai repéré un joli coup.', 'Hmm, je vois quelque chose d\'intéressant…'])
+      : pickOne(['Accroche-toi, celui-là est coriace.', 'Coup de maître en vue. Tu es prêt ?']);
+    say('sly', intro + ' ' + step.hint1, [
+      { label: 'Je vois, je joue !', primary: true, fn: () => { closeCoach(); quip('happy', 'Vas-y, je te regarde 👀'); } },
+      { label: 'Un indice de plus', fn: () => guide2(ctx) },
+      { label: 'Montre-moi', ghost: true, fn: () => guide3(ctx) },
+    ], { hl: stepHighlight(step, 1, game.n, vals, game.coachElims) });
+  }
+  function guide2(ctx) {
+    hint();
+    const s = ctx.step;
+    const hl = stepHighlight(s, 2, game.n, ctx.vals, game.coachElims);
+    const more = { label: 'Montre-moi', ghost: true, fn: () => guide3(ctx) };
+    if (s.tech === 'contradiction') {
+      say('think', 'Ici, il faut raisonner par l\'absurde. ' + s.hint2, [
+        { label: 'On déroule ensemble', primary: true, fn: () => walkStep(s) },
+        more,
+      ], { hl });
+      return;
+    }
+    if (s.place) {
+      const ask = (prefix) => say('neutral', prefix + 'C\'est un ' + s.name.toLowerCase() + '. ' + s.hint2 + ' Touche la case où ça se joue.', [more], {
+        hl,
+        await: (c) => {
+          if (c === s.place[0]) { askPlaceDigit(ctx); return; }
+          ask(pickOne(['Raté ! ', 'Pas celle-là… ', 'Non non non. ']));
+        },
+      });
+      ask('');
     } else {
-      const s = co.step;
-      if (s.place) { ui.sel = s.place[0]; placeValue(s.place[0], s.place[1], false); }
-      else {
-        const before = [];
-        s.elim.forEach(([c, d]) => {
-          game.coachElims.push([c, d]);
-          if (game.notes[c] & (1 << (d - 1))) { before.push(snapshot(c)); game.notes[c] &= ~(1 << (d - 1)); }
-        });
-        commit(before);
-        renderGame(); save();
-        toast(s.elim.length + ' candidat' + (s.elim.length > 1 ? 's éliminés' : ' éliminé'));
-      }
+      const elimDigits = [...new Set(s.elim.map((x) => x[1]))];
+      const pool = [...new Set(s.digits.concat(elimDigits))].sort((a, b) => a - b);
+      const opts = pool.length > 1 ? pool : E.digitsOf((1 << game.n) - 1);
+      const ask = (prefix) => say('neutral', prefix + 'C\'est un ' + s.name + '. ' + s.hint2 + ' Quel chiffre peut-on éliminer ?',
+        digitChoices(opts, (d) => {
+          if (elimDigits.indexOf(d) >= 0) { praise(); guide3(ctx, true); }
+          else ask(pickOne(['Non, celui-là reste. ', 'Hmm, pas ce chiffre. ']));
+        }).concat([more]), { hl, digits: true });
+      ask('');
     }
   }
+  function askPlaceDigit(ctx) {
+    const s = ctx.step, c = s.place[0];
+    const cands = E.candidates(game.n, ctx.vals, game.coachElims)[c];
+    say('happy', 'Exact, c\'est bien ' + cname(c) + ' ! Et quel chiffre va là ?', digitChoices(E.digitsOf(cands), (d) => {
+      if (d === s.place[1]) {
+        closeCoach(true); ui.sel = c; placeValue(c, d, false);
+        afterStep(pickOne(['Bravo, tout seul ou presque !', 'Parfait. Tu progresses à vue d\'œil.']));
+      } else say('laugh', 'Ha ! Non. Regarde bien sa ligne, sa colonne et son bloc…', digitChoices(E.digitsOf(cands), (d2) => {
+        if (d2 === s.place[1]) { closeCoach(true); ui.sel = c; placeValue(c, d2, false); afterStep('Voilà ! Il fallait chercher un peu.'); }
+        else guide3(ctx);
+      }), { hl: { active: true, zone: new Set(E.geometry(game.n).peers[c].concat([c])), tgt: new Set([c]) }, digits: true });
+    }), { hl: { active: true, zone: boxOfCell(c), tgt: new Set([c]) }, digits: true });
+  }
+  function guide3(ctx, earned) {
+    if (!earned) hint();
+    const s = ctx.step;
+    if (s.tech === 'contradiction') { walkStep(s); return; }
+    tech(s.tech).seen++;
+    say(earned ? 'happy' : 'neutral', s.name + ' ! ' + s.text, [
+      { label: s.place ? 'Placer le ' + s.place[1] : 'Éliminer', primary: true, fn: () => { applyStepToGame(s); afterStep(); } },
+      { label: 'Je le fais moi-même', ghost: true, fn: () => closeCoach() },
+    ], { hl: stepHighlight(s, 3, game.n, ctx.vals, game.coachElims) });
+  }
+  function praise() { buzz(10); }
+  function afterStep(msg) {
+    save();
+    if (game.finished) return;
+    say('happy', (msg || pickOne(['Et de un !', 'Joli !', 'Tu vois, c\'était là.', 'Élémentaire.'])) + ' On continue ensemble ?', [
+      { label: 'Coup suivant', primary: true, fn: guide },
+      { label: 'Je reprends la main', ghost: true, fn: () => closeCoach() },
+    ]);
+  }
+  function applyStepToGame(s) {
+    closeCoach(true);
+    if (s.place) { ui.sel = s.place[0]; placeValue(s.place[0], s.place[1], false); return; }
+    const before = [];
+    s.elim.forEach(([c, d]) => {
+      if (game.solution[c] !== d) game.coachElims.push([c, d]);
+      if (game.notes[c] & (1 << (d - 1))) { before.push(snapshot(c)); game.notes[c] &= ~(1 << (d - 1)); }
+    });
+    commit(before); renderGame(); save();
+  }
+
+  /* --- Déroulé d'une chaîne par l'absurde --- */
+  function walk(opts) {
+    // opts : { start, chain, contra, contraText, cell, digit, end:[choices], conclusion }
+    const links = E.chainText(game.n, opts.chain);
+    const ghosts = {};
+    if (opts.cell != null) ghosts[opts.cell] = opts.digit;
+    const chainCells = new Set(Object.keys(ghosts).map(Number));
+    let i = -1;
+    const hlNow = (end) => ({ active: true, zone: new Set(), pat: new Set(), ghosts: Object.assign({}, ghosts), chain: new Set(chainCells), rm: end && opts.contra ? new Set(opts.contra.cells) : null });
+    const next = () => {
+      i++;
+      if (i < links.length) {
+        const l = opts.chain[i];
+        ghosts[l.c] = l.d; chainCells.add(l.c);
+        say('think', (i === 0 ? 'Alors ' : pickOne(['Puis ', 'Du coup, ', 'Ensuite, '])) + links[i] + '.', [
+          { label: i === links.length - 1 ? 'Et alors ?' : 'Ensuite ▸', primary: true, fn: next },
+          { label: 'Tout voir', ghost: true, fn: () => { while (i < links.length - 1) { i++; ghosts[opts.chain[i].c] = opts.chain[i].d; chainCells.add(opts.chain[i].c); } next(); } },
+        ], { hl: hlNow(false) });
+      } else {
+        say('wow', 'Et là… ' + opts.contraText + ' ! Impossible.', [
+          { label: 'Donc ?', primary: true, fn: () => say('happy', opts.conclusion, opts.end, { hl: hlNow(true) }) },
+        ], { hl: hlNow(true) });
+      }
+    };
+    say('sly', opts.start, [{ label: 'Voyons ça ▸', primary: true, fn: next }], { hl: hlNow(false) });
+  }
+  function contraWords(step) { return step.text.split('Résultat : ')[1].split('. C\'est absurde')[0]; }
+  function walkStep(s) {
+    const [c, d] = s.elim[0];
+    tech('contradiction').seen++;
+    walk({
+      start: 'Supposons que ' + cname(c) + ' vaille ' + d + '. Suivons les conséquences…',
+      chain: s.chain, contra: s.contra, contraText: contraWords(s), cell: c, digit: d,
+      conclusion: 'Conclusion : ' + cname(c) + ' ne peut pas valoir ' + d + '. C\'est ça, le raisonnement par l\'absurde !',
+      end: [
+        { label: 'Éliminer le ' + d, primary: true, fn: () => { S.counters.absurd = (S.counters.absurd || 0) + 1; applyStepToGame(s); afterStep(); } },
+        { label: 'Je reprends la main', ghost: true, fn: () => closeCoach() },
+      ],
+    });
+  }
+
+  /* --- « J'ai une idée » : Gaspard devine si tu as raison --- */
+  function askIdea() {
+    const s = ui.sel;
+    if (s >= 0 && !game.vals[s]) { askIdeaDigit(s); return; }
+    say('sly', 'Pense à une case… et touche-la. Je ne regarde pas. 🙈', [BYE], {
+      await: (c) => {
+        if (game.vals[c]) { say('laugh', 'Celle-là est déjà remplie, petit malin ! Une case vide, s\'il te plaît.', [BYE], { await: coach.await }); return; }
+        askIdeaDigit(c);
+      },
+    });
+  }
+  function askIdeaDigit(c) {
+    ui.sel = c;
+    say('neutral', 'Et quel chiffre vois-tu en ' + cname(c) + ' ?', digitChoices(E.digitsOf((1 << game.n) - 1), (d) => judgeIdea(c, d)),
+      { hl: { active: true, zone: new Set(E.geometry(game.n).peers[c]), tgt: new Set([c]) }, digits: true });
+  }
+  function judgeIdea(c, d) {
+    think(pickOne(['Hmm… laisse-moi réfléchir', 'Je consulte les astres', 'Je calcule toutes les possibilités']) + '…', () => {
+      hint();
+      const r = E.testIdea(game.n, game.vals, game.coachElims, c, d);
+      const hlCell = { active: true, zone: boxOfCell(c), tgt: new Set([c]), ghost: [c, d] };
+      if (r.verdict === 'clash') {
+        say('laugh', 'Ha ha ! Impossible : ' + r.text + '. Tu me fais marcher ?', [
+          { label: 'Une autre idée', primary: true, fn: askIdea }, { label: 'Guide-moi', fn: guide }, BYE,
+        ], { hl: { active: true, zone: new Set([c, r.peer]), rm: new Set([r.peer]), tgt: new Set([c]) } });
+      } else if (r.verdict === 'false') {
+        say('wow', 'Je l\'ai ! Ton idée est fausse… et je peux le prouver' + (r.step.chain.length ? ' en ' + (r.step.chain.length + 1) + ' coups.' : ' en un coup.'), [
+          { label: 'Prouve-le', primary: true, fn: () => walkStep(r.step) },
+          { label: 'Je cherche pourquoi', fn: () => closeCoach() },
+        ], { hl: hlCell });
+      } else if (r.verdict === 'true') {
+        const why = r.how === 'alts'
+          ? 'Toutes les autres options de cette case mènent à l\'absurde. C\'est forcément ' + d + '.'
+          : 'C\'est démontrable : ' + r.text;
+        const ch = [{ label: 'Je le place', primary: true, fn: () => { closeCoach(true); ui.sel = c; placeValue(c, d, false); afterStep('Et voilà le travail !'); } }];
+        if (r.how === 'alts') ch.push({ label: 'Montre une preuve', fn: () => walkStep(r.proofs[0]) });
+        ch.push(BYE);
+        say('happy', pickOne(['Excellente intuition !', 'Bien vu, je n\'aurais pas dit mieux.']) + ' ' + why, ch, { hl: hlCell });
+      } else {
+        say('think', 'Ni vrai ni faux avec de simples déductions… C\'est un pari ! Je ne peux rien prouver pour l\'instant.', [
+          { label: 'Je la joue en hypothèse', primary: true, fn: () => { closeCoach(true); startHypo(); ui.sel = c; placeValue(c, d, true); } },
+          { label: 'Ton intuition, Gaspard ?', fn: () => {
+            hint();
+            if (game.solution[c] === d) say('sly', 'Mon petit doigt me dit… fonce. Mais je ne t\'ai rien dit. 🤫', [BYE], { hl: hlCell });
+            else say('sad', 'Mon petit doigt me dit… méfie-toi de celle-là.', [{ label: 'Une autre idée', fn: askIdea }, BYE], { hl: hlCell });
+          } },
+          { label: 'Une autre idée', ghost: true, fn: askIdea },
+        ], { hl: hlCell });
+      }
+    });
+  }
+
+  /* --- Mode hypothèse --- */
+  function startHypo() {
+    if (!game || game.finished) return;
+    if (game.hypo) { toast('Une hypothèse est déjà en cours'); return; }
+    game.hypo = { vals: game.vals.slice(), notes: game.notes.slice(), elims: game.coachElims.length, undoLen: game.undo.length, anchor: null };
+    game.hypoCount = (game.hypoCount || 0) + 1;
+    renderGame(); save();
+    quip('sly', 'Mode hypothèse ! Tes prochains chiffres sont des paris. Je surveille…');
+  }
+  function hypoCells() {
+    const s = new Set();
+    if (!game || !game.hypo) return s;
+    game.vals.forEach((v, c) => { if (v && v !== game.hypo.vals[c]) s.add(c); });
+    return s;
+  }
+  function validateHypo() {
+    if (!game.hypo) return;
+    const wrong = [...hypoCells()].filter((c) => game.vals[c] !== game.solution[c]).length;
+    game.errors += wrong;
+    game.hypo = null;
+    closeCoach(true);
+    renderGame(); save();
+    if (wrong && S.settings.errors === 'instant') quip('sad', 'Hypothèse validée… mais ' + wrong + ' chiffre' + (wrong > 1 ? 's' : '') + ' ne tiennent pas.');
+    else quip('happy', 'Hypothèse validée. Audacieux !');
+    checkWin();
+  }
+  function abandonHypo(eliminate) {
+    const h0 = game.hypo;
+    if (!h0) return;
+    game.vals = h0.vals.slice(); game.notes = h0.notes.slice();
+    game.undo.length = Math.min(game.undo.length, h0.undoLen); game.redo = [];
+    game.hypo = null;
+    closeCoach(true);
+    if (eliminate && h0.anchor) {
+      const [c, d] = h0.anchor;
+      if (game.solution[c] !== d) game.coachElims.push([c, d]);
+      if (!game.notes[c]) game.notes[c] = E.candidates(game.n, baseVals(), game.coachElims)[c];
+      game.notes[c] &= ~(1 << (d - 1));
+      ui.sel = c;
+      quip('happy', 'Retour au point de départ, et le ' + d + ' est rayé de ' + cname(c) + '. Bien joué !');
+    } else quip('neutral', 'Hypothèse abandonnée. On repart du dernier point sûr.');
+    renderGame(); save();
+  }
+  function judgeHypo() {
+    think('Voyons où mène ton hypothèse…', () => {
+      hint();
+      const r = E.challenge(game.n, game.vals, game.coachElims);
+      const a = game.hypo && game.hypo.anchor;
+      const back = { label: a ? 'Revenir et rayer le ' + a[1] : 'Abandonner l\'hypothèse', primary: true, fn: () => abandonHypo(true) };
+      if (r.now) {
+        say('wow', 'C\'est déjà cassé : ' + r.text + ' !', [back, BYE], { hl: { active: true, zone: new Set(), rm: new Set(r.now.cells) } });
+      } else if (r.contra) {
+        say('sly', 'Continue comme ça et tu fonces dans le mur. En ' + r.chain.length + ' coup' + (r.chain.length > 1 ? 's' : '') + ' forcé' + (r.chain.length > 1 ? 's' : '') + ', ' + r.text + '.', [
+          { label: 'Montre-moi', primary: true, fn: () => walk({
+            start: 'Partons de ta position actuelle, sans rien inventer.', chain: r.chain, contra: r.contra, contraText: r.text,
+            conclusion: 'Ton hypothèse mène à une impasse : elle est fausse.' + (a ? ' Le ' + a[1] + ' de ' + cname(a[0]) + ' peut être rayé.' : ''),
+            end: [back, { label: 'Je regarde encore', ghost: true, fn: () => closeCoach() }],
+          }) },
+          { label: 'Je veux le voir seul', fn: () => closeCoach() },
+        ]);
+      } else if (r.solved) {
+        say('happy', 'Ton hypothèse mène jusqu\'au bout sans accroc. Valide-la !', [{ label: 'Valider', primary: true, fn: validateHypo }, BYE]);
+      } else {
+        say('think', 'Rien ne cloche pour l\'instant. Ni prouvée, ni réfutée : il va falloir pousser plus loin.', [
+          { label: 'Ton intuition ?', fn: () => {
+            hint();
+            const ok = [...hypoCells()].every((c) => game.vals[c] === game.solution[c]);
+            say(ok ? 'sly' : 'sad', ok ? 'Mon flair dit : tu es sur la bonne piste. Continue !' : 'Mon flair dit : quelque chose cloche dans tes paris…', [BYE]);
+          } },
+          { label: 'Je continue', primary: true, fn: () => closeCoach() },
+        ]);
+      }
+    });
+  }
+  /* Contradiction visible dès qu'elle apparaît pendant une hypothèse. */
+  function watchHypo() {
+    if (!game.hypo) return;
+    const r = E.challenge(game.n, game.vals, game.coachElims);
+    if (!r.now) return;
+    const a = game.hypo.anchor;
+    fx.err();
+    say('wow', 'Boum ! ' + r.text.charAt(0).toUpperCase() + r.text.slice(1) + '. Ton hypothèse' + (a ? ' ' + cname(a[0]) + ' = ' + a[1] : '') + ' ne tient pas !', [
+      { label: a ? 'Revenir et rayer le ' + a[1] : 'Abandonner', primary: true, fn: () => abandonHypo(true) },
+      { label: 'Je regarde d\'abord', ghost: true, fn: () => closeCoach() },
+    ], { hl: { active: true, zone: new Set(), rm: new Set(r.now.cells) } });
+  }
+
+  /* --- Petites réactions pendant la partie --- */
+  function quip(mood, text, ms) {
+    if (!S.settings.chatty || current !== 'game' || coach.open) return;
+    const q = $('gQuip');
+    q.innerHTML = '<span class="g-face sm">' + faceSVG(mood) + '</span><span>' + esc(text) + '</span>';
+    q.classList.remove('hidden');
+    clearTimeout(quipT);
+    quipT = setTimeout(() => q.classList.add('hidden'), ms || 3200);
+  }
+  $('gQuip').addEventListener('click', () => { $('gQuip').classList.add('hidden'); openCoach(); });
+  function onMove(ok) {
+    ui.lastMove = Date.now(); ui.idleQuip = false;
+    if (!game || game.hypo) return;
+    if (ok) {
+      ui.errStreak = 0;
+    } else if (S.settings.errors === 'instant') {
+      ui.errStreak = (ui.errStreak || 0) + 1;
+      if (ui.errStreak === 2) quip('sad', pickOne(['Respire… tu veux un coup de main ?', 'Aïe, aïe. Tape sur moi si tu bloques.']));
+    }
+  }
+  setInterval(() => {
+    if (current !== 'game' || !game || game.finished || ui.paused || coach.open || ui.idleQuip) return;
+    if (Date.now() - (ui.lastMove || Date.now()) > 150000) { ui.idleQuip = true; quip('think', 'Tu sèches ? Je suis là si besoin.', 5000); }
+  }, 5000);
+
   $('hintBtn').addEventListener('click', openCoach);
-  $('coachMore').addEventListener('click', coachMore);
   $('coachClose').addEventListener('click', () => closeCoach());
-  $('coachApply').addEventListener('click', coachApply);
+  $('hypoBtn').addEventListener('click', () => { if (game && game.hypo) openCoach(); else startHypo(); });
+  $('hypoOk').addEventListener('click', validateHypo);
+  $('hypoNo').addEventListener('click', () => abandonHypo(false));
+  $('hypoJudge').addEventListener('click', () => { closeCoach(true); judgeHypo(); });
 
   /* ================= Académie ================= */
   let lessonState = null;
@@ -1092,6 +1469,7 @@
     { k: 'timer', label: 'Chronomètre visible' },
     { k: 'haptics', label: 'Vibrations' },
     { k: 'sound', label: 'Sons' },
+    { k: 'chatty', label: 'Gaspard bavard', sub: 'Petites réactions du coach pendant la partie' },
   ];
   onShow.settings = function () {
     const box = $('settingsList');

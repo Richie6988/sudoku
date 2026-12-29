@@ -152,9 +152,12 @@
     xyWing: { name: 'XY-Wing', level: 4 },
     swordfish: { name: 'Swordfish', level: 5 },
     xyzWing: { name: 'XYZ-Wing', level: 5 },
+    contradiction: { name: 'Raisonnement par l\'absurde', level: 5 },
   };
   const TECH_ORDER = ['hiddenSingle', 'nakedSingle', 'pointing', 'claiming', 'nakedPair', 'hiddenPair',
-    'nakedTriple', 'hiddenTriple', 'xWing', 'xyWing', 'swordfish', 'xyzWing'];
+    'nakedTriple', 'hiddenTriple', 'xWing', 'xyWing', 'swordfish', 'xyzWing', 'contradiction'];
+  // La notation des grilles n'utilise pas l'absurde (réservé au coach et à l'académie).
+  const GRADE_ORDER = TECH_ORDER.filter((t) => t !== 'contradiction');
   const DIFFS = ['Débutant', 'Facile', 'Moyen', 'Difficile', 'Expert', 'Diabolique'];
   const MAX_DIFF = { 4: 1, 6: 3, 9: 5 };
 
@@ -484,6 +487,81 @@
     return null;
   }
 
+  /* --- Contradictions et chaînes de conséquences --- */
+  function contradictionIn(st) {
+    const { g, vals, cands } = st;
+    for (const u of g.units) {
+      let seen = 0;
+      for (const c of u.cells) {
+        const v = vals[c];
+        if (!v) continue;
+        if (seen & bit(v)) return { kind: 'dup', unit: u, digit: v, cells: u.cells.filter((x) => vals[x] === v) };
+        seen |= bit(v);
+      }
+    }
+    for (let c = 0; c < g.N2; c++) if (!vals[c] && !cands[c]) return { kind: 'cell', cell: c, cells: [c] };
+    for (const u of g.units) {
+      for (let d = 1; d <= g.n; d++) {
+        const b = bit(d);
+        if (!u.cells.some((c) => vals[c] === d || (cands[c] & b))) return { kind: 'unit', unit: u, digit: d, cells: u.cells.slice() };
+      }
+    }
+    return null;
+  }
+  function contraText(g, k) {
+    if (k.kind === 'cell') return 'la case ' + cellName(g, k.cell) + ' n\'a plus aucun candidat';
+    if (k.kind === 'dup') return 'il y a deux ' + k.digit + ' dans ' + unitName(k.unit);
+    return 'le ' + k.digit + ' n\'a plus aucune place dans ' + unitName(k.unit);
+  }
+  function chainLink(g, l) {
+    return cellName(g, l.c) + ' = ' + l.d + (l.why === 'nakedSingle' ? ' (dernier candidat)' : ' (seule place dans ' + unitName(l.unit) + ')');
+  }
+  function cloneState(st) { return { g: st.g, vals: Int8Array.from(st.vals), cands: Int32Array.from(st.cands) }; }
+  function placeIn(st, c, d) { applyStep(st, { place: [c, d] }); }
+  /* Enchaîne les singletons jusqu'à une contradiction, un blocage ou la fin. */
+  function propagate(st, max) {
+    const chain = [];
+    for (let i = 0; i < (max || 60); i++) {
+      const k = contradictionIn(st);
+      if (k) return { chain, contra: k };
+      const s = findNakedSingle(st) || findHiddenSingle(st);
+      if (!s) break;
+      chain.push({ c: s.place[0], d: s.place[1], why: s.tech, unit: s.units[0] });
+      applyStep(st, s);
+    }
+    return { chain, contra: contradictionIn(st), solved: !st.vals.some((v) => !v) };
+  }
+  function absurdStep(g, c, d, chain, contra) {
+    const links = chain.map((l) => chainLink(g, l));
+    const text = 'Supposons ' + cellName(g, c) + ' = ' + d + '. ' +
+      (links.length ? 'Alors ' + links.join(', puis ') + '. ' : '') +
+      'Résultat : ' + contraText(g, contra) + '. C\'est absurde, donc ' + cellName(g, c) + ' ne peut pas valoir ' + d + '.';
+    return mk('contradiction', {
+      elim: [[c, d]], pattern: [c], digits: [d], chain, contra,
+      units: [g.units[g.boxOf[c]]],
+      hint1: 'Concentre-toi sur la case ' + cellName(g, c) + '.',
+      hint2: 'Suppose que ' + cellName(g, c) + ' vaut ' + d + ' et suis les conséquences jusqu\'au bout.',
+      text,
+    });
+  }
+  function findContradiction(st) {
+    const { g, vals, cands } = st;
+    const cells = [];
+    for (let c = 0; c < g.N2; c++) if (!vals[c] && pop(cands[c]) >= 2 && pop(cands[c]) <= 3) cells.push(c);
+    cells.sort((a, b) => pop(cands[a]) - pop(cands[b]));
+    let best = null;
+    for (const c of cells) {
+      for (const d of digitsOf(cands[c])) {
+        const s2 = cloneState(st);
+        placeIn(s2, c, d);
+        const r = propagate(s2, 40);
+        if (r.contra && (!best || r.chain.length < best.chain.length)) best = { c, d, chain: r.chain, contra: r.contra };
+      }
+      if (best && best.chain.length <= 4) break;
+    }
+    return best ? absurdStep(g, best.c, best.d, best.chain, best.contra) : null;
+  }
+
   const FINDERS = {
     hiddenSingle: findHiddenSingle,
     nakedSingle: findNakedSingle,
@@ -497,10 +575,11 @@
     xyWing: findXYWing,
     swordfish: (st) => findFish(st, 3),
     xyzWing: findXYZWing,
+    contradiction: findContradiction,
   };
 
-  function findStep(st) {
-    for (const t of TECH_ORDER) {
+  function findStep(st, order) {
+    for (const t of order || TECH_ORDER) {
       const s = FINDERS[t](st);
       if (s) return s;
     }
@@ -508,14 +587,14 @@
   }
 
   /* Résolution logique complète : sert à noter la difficulté. */
-  function logicalSolve(n, puzzle, onStep) {
+  function logicalSolve(n, puzzle, onStep, order) {
     const st = makeState(n, puzzle);
     let maxLevel = 0;
     const used = {};
     let steps = 0;
     for (;;) {
       if (!st.vals.some((v) => !v)) return { solved: true, maxLevel, used, steps };
-      const s = findStep(st);
+      const s = findStep(st, order || GRADE_ORDER);
       if (!s) return { solved: false, maxLevel, used, steps };
       if (onStep && onStep(s, st) === true) return { stopped: true, step: s, maxLevel, used, steps };
       maxLevel = Math.max(maxLevel, s.level);
@@ -615,7 +694,8 @@
     const diff = Math.max(2, lvl);
     const rng = rngFromSeed(seed || Math.random());
     const n = 9;
-    for (let t = 0; t < 400; t++) {
+    const absurd = tech === 'contradiction';
+    for (let t = 0; t < (absurd ? 2500 : 400); t++) {
       const sol = randomSolution(n, rng);
       const puzzle = carve(n, sol, rng, lvl === 0 ? 30 : 0, rng() < 0.6);
       let found = null;
@@ -628,7 +708,7 @@
           return true;
         }
         return false;
-      });
+      }, absurd ? TECH_ORDER : GRADE_ORDER);
       if (r.stopped && found) {
         const elims = [];
         const base = makeState(n, found.vals);
@@ -639,7 +719,46 @@
     return null;
   }
 
+  /* Juge l'état actuel (avec les hypothèses du joueur) : contradiction immédiate, ou à venir par singletons. */
+  function challenge(n, vals, elims) {
+    const g = geometry(n);
+    const st = makeState(n, vals, elims);
+    const now = contradictionIn(st);
+    if (now) return { now, chain: [], contra: now, text: contraText(g, now) };
+    const r = propagate(st, 80);
+    return { now: null, chain: r.chain, contra: r.contra, solved: r.solved, text: r.contra ? contraText(g, r.contra) : '' };
+  }
+  /* Teste « la case c vaut d » depuis la position donnée. */
+  function testIdea(n, vals, elims, c, d) {
+    const g = geometry(n);
+    const base = makeState(n, vals, elims);
+    const peer = g.peers[c].find((p) => base.vals[p] === d);
+    if (peer != null) return { verdict: 'clash', peer, text: 'il y a déjà un ' + d + ' en ' + cellName(g, peer) };
+    // Faux par l'absurde ?
+    const st = cloneState(base); placeIn(st, c, d);
+    const r = propagate(st, 60);
+    if (r.contra) return { verdict: 'false', step: absurdStep(g, c, d, r.chain, r.contra) };
+    // Vrai et démontrable ?
+    if (base.cands[c] === bit(d)) return { verdict: 'true', how: 'naked', text: cellName(g, c) + ' n\'a plus que le ' + d + ' comme candidat.' };
+    for (const u of g.units) {
+      if (u.cells.indexOf(c) < 0) continue;
+      if (u.cells.every((x) => x === c || !(base.cands[x] & bit(d)))) return { verdict: 'true', how: 'hidden', text: 'le ' + d + ' n\'a pas d\'autre place que ' + cellName(g, c) + ' dans ' + unitName(u) + '.' };
+    }
+    const alts = digitsOf(base.cands[c]).filter((e) => e !== d);
+    const proofs = [];
+    for (const e of alts) {
+      const s2 = cloneState(base); placeIn(s2, c, e);
+      const r2 = propagate(s2, 60);
+      if (!r2.contra) break;
+      proofs.push(absurdStep(g, c, e, r2.chain, r2.contra));
+    }
+    if (alts.length && proofs.length === alts.length) return { verdict: 'true', how: 'alts', proofs };
+    return { verdict: 'open', chain: r.chain };
+  }
+  function chainText(n, chain) { const g = geometry(n); return chain.map((l) => chainLink(g, l)); }
+
   const api = {
+    challenge, testIdea, chainText,
     geometry, generate, grade, solve, countSolutions, nextStep, candidates, exercise,
     parseCode, makeCode, rngFromSeed, digitsOf, bit, pop, cellName,
     TECHS, TECH_ORDER, DIFFS, MAX_DIFF,

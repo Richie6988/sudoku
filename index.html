@@ -41,6 +41,7 @@
       <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></symbol>
       <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
       <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 22c4 0 7-2.7 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-2 2-5 5-5 8 0 4.3 3 7 7 7z"/></symbol>
+      <symbol id="i-branch" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11c0 4-6 3-11.3 6.6"/></symbol>
       <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></symbol>
       <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
       <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></symbol>
@@ -128,28 +129,32 @@
         </div>
       </div>
 
+      <div class="g-quip hidden" id="gQuip"></div>
+      <div class="hypo-bar hidden" id="hypoBar">
+        <span id="hypoLabel">Hypothèse</span>
+        <button id="hypoJudge">Juger</button>
+        <button id="hypoNo">Abandonner</button>
+        <button id="hypoOk" class="ok">Valider</button>
+      </div>
       <div class="tools">
         <button class="tool" id="undoBtn"><svg class="ic"><use href="#i-undo"/></svg><span>Annuler</span></button>
         <button class="tool" id="eraseBtn"><svg class="ic"><use href="#i-erase"/></svg><span>Effacer</span></button>
         <button class="tool" id="notesBtn"><svg class="ic"><use href="#i-pencil"/></svg><span>Notes</span><i class="pill" id="notesPill">OFF</i></button>
-        <button class="tool" id="hintBtn"><svg class="ic"><use href="#i-bulb"/></svg><span>Coach</span></button>
+        <button class="tool" id="hypoBtn"><svg class="ic"><use href="#i-branch"/></svg><span>Hypothèse</span></button>
+        <button class="tool" id="hintBtn"><span class="g-face xs"><svg viewBox="0 0 64 64" class="g-svg"><line x1="32" y1="9" x2="32" y2="3" class="g-ant"/><circle cx="32" cy="3" r="2.6" class="g-tip"/><rect x="5" y="9" width="54" height="50" rx="17" class="g-body"/><ellipse cx="22" cy="30" rx="6" ry="7" fill="#fff"/><ellipse cx="42" cy="30" rx="6" ry="7" fill="#fff"/><circle cx="23" cy="30" r="3.4" fill="#15161a"/><circle cx="43" cy="30" r="3.4" fill="#15161a"/><path d="M25 44 Q32 49 39 44" class="g-line"/></svg></span><span>Gaspard</span></button>
         <button class="tool" id="moreBtn"><svg class="ic"><use href="#i-more"/></svg><span>Plus</span></button>
       </div>
 
       <div class="pad" id="pad"></div>
 
-      <div class="sheet hidden" id="coachSheet">
-        <div class="sheet-grip"></div>
-        <div class="coach-head">
-          <span class="eyebrow" id="coachEyebrow">Coach · indice 1/3</span>
+      <div class="sheet gaspard hidden" id="coachSheet">
+        <div class="g-head">
+          <div class="g-face" id="gFace"></div>
+          <div class="g-name"><strong>Gaspard</strong><span id="gMood">génie des grilles</span></div>
           <button class="icon-btn sm" id="coachClose" aria-label="Fermer"><svg class="ic"><use href="#i-x"/></svg></button>
         </div>
-        <h3 id="coachTitle">Regarde ici</h3>
-        <p id="coachText"></p>
-        <div class="coach-actions">
-          <button class="btn" id="coachMore">Plus d'aide</button>
-          <button class="btn primary" id="coachApply">Appliquer</button>
-        </div>
+        <div class="g-bubble" id="gText"></div>
+        <div class="g-choices" id="gChoices"></div>
       </div>
     </section>
 
