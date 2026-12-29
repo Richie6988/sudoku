@@ -4,7 +4,7 @@
   const E = window.SudokuEngine;
   const DIFFS = E.DIFFS;
   const $ = (id) => document.getElementById(id);
-  const VERSION = '1.4.0';
+  const VERSION = '1.5.0';
 
   /* ================= Utilitaires ================= */
   function h(tag, attrs, html) {
@@ -39,7 +39,7 @@
       settings: { theme: 'auto', errors: 'instant', highlight: true, autoClean: true, timer: true, haptics: true, sound: false, chatty: true },
       profile: { xp: 0, streak: 0, bestStreak: 0, lastWinDay: null, created: Date.now() },
       counters: { played: 0, wins: 0, timeTotal: 0, hints: 0, perfect: 0, dailyWins: 0 },
-      best: {}, history: [], badges: {}, techs: {}, daily: {}, current: null, last: { n: 9, diff: 2 },
+      best: {}, history: [], badges: {}, techs: {}, daily: {}, current: null, shelf: [], last: { n: 9, diff: 2 },
     };
   }
   function merge(base, obj) {
@@ -275,14 +275,7 @@
     $('homeStreak').textContent = liveStreak();
     $('homeWins').textContent = S.counters.wins;
     $('homeXp').textContent = S.profile.xp;
-    const g = S.current;
-    $('resumeCard').classList.toggle('hidden', !g);
-    if (g) {
-      $('resumeTitle').textContent = (g.daily ? 'Défi du jour · ' : '') + DIFFS[g.diff] + ' ' + fmtName(g);
-      const filled = g.vals.filter((v) => v).length;
-      $('resumeMeta').textContent = fmtTime(g.elapsed) + ' · ' + Math.round((filled / g.vals.length) * 100) + ' % rempli';
-      miniBoard($('resumeBoard'), g);
-    }
+    renderOngoing();
     renderPicker();
     const di = dailyInfo();
     const d = new Date();
@@ -323,10 +316,58 @@
     pick.jig = b.dataset.shape === 'jig'; savePick(); fx.tap(); renderPicker();
   });
   $('playBtn').addEventListener('click', () => newGame({ n: pick.n, diff: pick.diff, jig: pick.jig }));
-  $('resumeCard').addEventListener('click', () => { if (S.current) { loadGame(S.current); show('game'); } });
+  /* --- Parties en cours : la partie active + les parties mises de côté --- */
+  function gameTitle(g) { return (g.daily ? 'Défi du jour · ' : g.imported ? 'Papier · ' : '') + DIFFS[g.diff] + ' ' + fmtName(g); }
+  function renderOngoing() {
+    const list = (S.current && !S.current.finished ? [S.current] : []).concat(S.shelf);
+    const box = $('ongoing');
+    box.innerHTML = '';
+    $('ongoingHead').classList.toggle('hidden', list.length < 2);
+    $('ongoingHead').querySelector('b').textContent = list.length;
+    list.forEach((g, i) => {
+      const filled = g.vals.filter((v, c) => v && !g.puzzle[c]).length, empty = g.puzzle.filter((v) => !v).length;
+      const fresh = !g.elapsed && !filled;
+      const card = h('div', { class: 'card card-resume', role: 'button', tabindex: 0, ...(i === 0 ? { id: 'resumeCard' } : {}) },
+        '<div class="mini-board"></div><div class="card-text"><span class="eyebrow">' + (fresh ? (g.imported ? 'Importée · à jouer' : 'À jouer') : 'Reprendre') + '</span>' +
+        '<strong></strong><span class="muted"></span></div>' +
+        '<button class="ongoing-x" aria-label="Supprimer"><svg class="ic"><use href="#i-x"/></svg></button>');
+      card.querySelector('strong').textContent = gameTitle(g);
+      card.querySelector('.muted').textContent = (fresh ? (g.imported ? 'Importée le ' + shortDate(g.started) : 'Nouvelle grille') : fmtTime(g.elapsed) + ' · ' + Math.round((filled / Math.max(1, empty)) * 100) + ' % rempli');
+      miniBoard(card.querySelector('.mini-board'), g);
+      card.addEventListener('click', (e) => {
+        if (e.target.closest('.ongoing-x')) { removeOngoing(g); return; }
+        resumeGame(g);
+      });
+      box.appendChild(card);
+    });
+  }
+  async function removeOngoing(g) {
+    if (!(await confirmBox('Supprimer cette partie ?', gameTitle(g) + ' sera retirée de tes parties en cours.', 'Supprimer', true))) return;
+    if (g === S.current) { S.current = null; game = null; }
+    else S.shelf = S.shelf.filter((x) => x !== g);
+    save(true); renderOngoing();
+  }
+  /* Met la partie active de côté (rien n'est perdu). */
+  function shelve() {
+    const g = S.current;
+    // une grille générée jamais touchée ne vaut pas d'être gardée (sauf import ou défi du jour)
+    const worth = g && (g.imported || g.daily || g.elapsed > 20 || g.vals.some((v, i) => v && !g.puzzle[i]));
+    if (g && !g.finished && worth) { S.shelf.unshift(g); if (S.shelf.length > 20) S.shelf.length = 20; }
+    S.current = null;
+  }
+  function resumeGame(g) {
+    if (g !== S.current) {
+      S.shelf = S.shelf.filter((x) => x !== g);
+      shelve();
+      S.current = g;
+      save(true);
+    }
+    loadGame(g); show('game');
+  }
   $('dailyCard').addEventListener('click', () => {
     const di = dailyInfo();
-    if (S.current && S.current.daily === di.key) { loadGame(S.current); show('game'); return; }
+    const on = [S.current].concat(S.shelf).find((x) => x && x.daily === di.key && !x.finished);
+    if (on) { resumeGame(on); return; }
     if (S.daily[di.key]) { toast('Défi du jour déjà réussi. Reviens demain !'); return; }
     newGame({ n: 9, diff: di.diff, code: di.code, daily: di.key });
   });
@@ -351,18 +392,21 @@
   let tickT = null;
 
   async function confirmAbandon() {
-    if (S.current && !S.current.finished && S.current.vals.some((v, i) => v && !S.current.puzzle[i])) {
-      return confirmBox('Nouvelle grille ?', 'La partie en cours sera abandonnée.', 'Abandonner', true);
-    }
+    // plus d'abandon : la partie en cours est simplement mise de côté
+    if (S.current && !S.current.finished && S.current.vals.some((v, i) => v && !S.current.puzzle[i])) toast('Partie en cours mise de côté');
     return true;
   }
-  function startGame(p, opts) {
-    S.counters.played++;
-    S.current = {
+  function makeGame(p, opts) {
+    return {
       code: p.code, n: p.n, reg: p.reg || null, diff: opts.diff, daily: opts.daily || null, imported: !!opts.imported,
       puzzle: p.puzzle, solution: p.solution, vals: p.puzzle.slice(), notes: new Array(p.n * p.n).fill(0),
       elapsed: 0, errors: 0, hints: 0, coachElims: [], undo: [], redo: [], finished: false, started: Date.now(),
     };
+  }
+  function startGame(p, opts) {
+    S.counters.played++;
+    shelve();
+    S.current = makeGame(p, opts);
     save();
     loadGame(S.current);
     if (current === 'game') onShow.game(); else show('game');
@@ -1392,6 +1436,7 @@
     $('scanStatus').textContent = msg;
     $('scanStatus').className = 'scan-status' + (ok ? ' ok' : '');
     $('scanPlay').disabled = !ok;
+    $('scanKeep').disabled = !ok;
   }
   function scanOpenReview(digits, unsure, photo) {
     scan.digits = digits; scan.unsure = new Set(unsure || []); scan.photo = photo || null; scan.sel = -1; scan.active = true; scan.showPhoto = false;
@@ -1411,6 +1456,7 @@
     $('scanPick').classList.add('hidden');
     $('scanReview').classList.remove('hidden');
     $('scanStatus').textContent = 'Lecture de la grille…';
+    $('scanPlay').disabled = true; $('scanKeep').disabled = true;
     $('scanBoard').innerHTML = '';
     try {
       const r = await new Promise((res, rej) => setTimeout(() => window.SudokuOCR.read(file).then(res, rej), 30));
@@ -1441,15 +1487,30 @@
     if (scan.sel < 80 && +k.dataset.d) scan.sel++;
     fx.tap(); renderScan();
   });
-  $('scanPlay').addEventListener('click', async () => {
-    if (!(await confirmAbandon())) return;
+  function scanGame() {
     const puzzle = scan.digits.slice();
+    if (puzzle.filter((v) => v).length < 17 || E.countSolutions(puzzle, 9, 2) !== 1) return null;
     const solution = E.solve(puzzle, 9);
-    if (!solution) return;
     const diff = E.grade(9, puzzle).diff;
     const code = 'PAPIER-' + Math.random().toString(36).slice(2, 6).toUpperCase();
     scan.active = false;
-    startGame({ code, n: 9, puzzle, solution }, { diff, imported: true });
+    return { p: { code, n: 9, puzzle, solution }, diff };
+  }
+  $('scanKeep').addEventListener('click', () => {
+    const r = scanGame();
+    if (!r) return;
+    S.shelf.unshift(makeGame(r.p, { diff: r.diff, imported: true }));
+    if (S.shelf.length > 20) S.shelf.length = 20;
+    save(true);
+    toast('Grille gardée · ' + DIFFS[r.diff] + ' · retrouve-la sur l\'accueil');
+    show('home');
+  });
+  $('scanPlay').addEventListener('click', async () => {
+    if (!(await confirmAbandon())) return;
+    const r = scanGame();
+    if (!r) return;
+    const diff = r.diff;
+    startGame(r.p, { diff, imported: true });
     setTimeout(() => quip('sly', 'Une grille papier ? Voyons si elle me résiste… Niveau ' + DIFFS[diff].toLowerCase() + ', d\'après moi.', 4500), 700);
   });
 

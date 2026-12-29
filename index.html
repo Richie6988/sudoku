@@ -68,14 +68,8 @@
         <div class="mini"><b id="homeXp">0</b><span>XP</span></div>
       </div>
 
-      <button class="card card-resume hidden" id="resumeCard">
-        <div class="mini-board" id="resumeBoard"></div>
-        <div class="card-text">
-          <span class="eyebrow">Reprendre</span>
-          <strong id="resumeTitle">—</strong>
-          <span class="muted" id="resumeMeta">—</span>
-        </div>
-      </button>
+      <div class="ongoing-head hidden" id="ongoingHead"><span class="eyebrow">En cours · <b>0</b></span></div>
+      <div class="ongoing" id="ongoing"></div>
 
       <div class="card">
         <span class="eyebrow">Nouvelle grille</span>
@@ -197,7 +191,8 @@
           <button class="btn" id="scanRetake">Reprendre</button>
         </div>
         <div class="pad" id="scanPad"></div>
-        <button class="btn primary block" id="scanPlay">Jouer cette grille</button>
+        <button class="btn primary block" id="scanPlay" disabled>Jouer cette grille</button>
+        <button class="btn block" id="scanKeep" disabled>Garder pour plus tard</button>
       </div>
     </section>
 
