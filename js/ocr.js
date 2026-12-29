@@ -1,11 +1,13 @@
 /* Lecture d'une grille 9×9 sur photo, 100 % local.
    Étapes : seuillage adaptatif → plus grand composant (le quadrillage) → 4 coins →
    redressement de perspective → extraction des chiffres → reconnaissance par modèles
-   (polices dessinées à la volée, puis modèles appris sur la grille elle-même). */
+   (polices dessinées à la volée, puis modèles appris sur la grille elle-même).
+   Chaque case est relue avec un zoom sur la photo pleine résolution. */
 (function () {
   'use strict';
   const S = 450, CELL = S / 9;          // taille de la grille redressée
-  const NW = 16, NH = 24;               // taille normalisée d'un chiffre
+  const NW = 20, NH = 30;               // taille normalisée d'un chiffre
+  const Z = 96;                         // zoom : chaque case est ré-échantillonnée en Z×Z depuis la photo pleine résolution
 
   /* ---------- Image ---------- */
   async function loadBitmap(file) {
@@ -97,7 +99,7 @@
     }
     return b.map((v, i) => v / A[i][i]);
   }
-  function homography(dst) { // carré [0,S]² → coins (tl, tr, br, bl)
+  function homography(dst) { // carré [0,S]² → coins (tl, tr, br, bl), dans l'image donnée
     const src = [[0, 0], [S, 0], [S, S], [0, S]];
     const A = [], b = [];
     for (let i = 0; i < 4; i++) {
@@ -156,7 +158,46 @@
       }
       v[y * NW + x] = s / 9;
     }
-    return center(v);
+    return center(blur(v));
+  }
+  function blur(v) { // flou 3×3 : rend la comparaison tolérante à l'épaisseur du trait
+    const o = new Float32Array(v.length);
+    for (let y = 0; y < NH; y++) for (let x = 0; x < NW; x++) {
+      let s = 0, n = 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const xx = x + dx, yy = y + dy;
+        if (xx < 0 || yy < 0 || xx >= NW || yy >= NH) continue;
+        s += v[yy * NW + xx] * (dx || dy ? 1 : 2); n += dx || dy ? 1 : 2;
+      }
+      o[y * NW + x] = s / n;
+    }
+    return o;
+  }
+  /* Nombre de « trous » d'un chiffre (0 : 1 2 3 5 7 · 1 : 4 6 9 · 2 : 8). */
+  function holes(has, bx) {
+    const w = bx.maxx - bx.minx + 3, h = bx.maxy - bx.miny + 3;
+    const ink = (x, y) => x > 0 && y > 0 && x < w - 1 && y < h - 1 && has(bx.minx + x - 1, bx.miny + y - 1);
+    const seen = new Uint8Array(w * h);
+    const fill = (sx, sy) => {
+      let n = 0; const st = [sx + sy * w]; seen[sx + sy * w] = 1;
+      while (st.length) {
+        const p = st.pop(), x = p % w, y = (p - x) / w; n++;
+        for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {
+          if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+          const q = nx + ny * w;
+          if (!seen[q] && !ink(nx, ny)) { seen[q] = 1; st.push(q); }
+        }
+      }
+      return n;
+    };
+    fill(0, 0);
+    let count = 0;
+    const minArea = Math.max(3, (w - 2) * (h - 2) * 0.012);
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+      if (seen[x + y * w] || ink(x, y)) continue;
+      if (fill(x, y) >= minArea) count++;
+    }
+    return Math.min(2, count);
   }
   function center(v) {
     let m = 0; for (const x of v) m += x; m /= v.length;
@@ -175,7 +216,7 @@
     const cv = document.createElement('canvas');
     cv.width = 80; cv.height = 80;
     const ctx = cv.getContext('2d', { willReadFrequently: true });
-    for (const f of fonts) for (const wgt of ['400', '700']) for (let d = 1; d <= 9; d++) {
+    for (const f of fonts) for (const wgt of ['400', '700', '900']) for (let d = 1; d <= 9; d++) {
       ctx.clearRect(0, 0, 80, 80);
       ctx.fillStyle = '#000'; ctx.font = wgt + ' 56px ' + f; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(String(d), 40, 42);
@@ -185,49 +226,98 @@
         if (x < bx.minx) bx.minx = x; if (x > bx.maxx) bx.maxx = x; if (y < bx.miny) bx.miny = y; if (y > bx.maxy) bx.maxy = y;
       }
       if (bx.maxx < 0) continue;
-      TEMPLATES.push({ d, v: normalize((x, y) => (a[(y * 80 + x) * 4 + 3] > 110 ? 1 : 0), bx) });
+      const has = (x, y) => a[(y * 80 + x) * 4 + 3] > 110;
+      TEMPLATES.push({ d, v: normalize((x, y) => (has(x, y) ? 1 : 0), bx), holes: holes(has, bx) });
     }
     return TEMPLATES;
   }
-  function scores(v, tpl) {
+  function scores(cd, tpl) {
     const best = new Array(10).fill(-1);
-    for (const t of tpl) { const s = dot(v, t.v); if (s > best[t.d]) best[t.d] = s; }
+    for (const t of tpl) {
+      let s = dot(cd.v, t.v);
+      if (cd.holes != null && t.holes != null && cd.holes !== t.holes) s -= 0.12;
+      if (s > best[t.d]) best[t.d] = s;
+    }
     return best;
   }
-  function rank(sc) {
-    const order = [1, 2, 3, 4, 5, 6, 7, 8, 9].sort((a, b) => sc[b] - sc[a]);
-    return { d: order[0], alt: order[1], conf: sc[order[0]] - sc[order[1]], score: sc[order[0]] };
+  /* Otsu : seuil qui sépare au mieux encre et papier dans une case. */
+  function otsu(g) {
+    const hist = new Array(256).fill(0);
+    for (const x of g) hist[x]++;
+    const total = g.length;
+    let sum = 0; for (let i = 0; i < 256; i++) sum += i * hist[i];
+    let sB = 0, wB = 0, best = 0, t = 127;
+    for (let i = 0; i < 256; i++) {
+      wB += hist[i]; if (!wB) continue;
+      const wF = total - wB; if (!wF) break;
+      sB += i * hist[i];
+      const mB = sB / wB, mF = (sum - sB) / wF, between = wB * wF * (mB - mF) * (mB - mF);
+      if (between > best) { best = between; t = i; }
+    }
+    return t;
   }
-
-  /* Extrait le chiffre d'une case (ou null si vide). */
-  function cellDigit(bin, r, c) {
-    const m = Math.round(CELL * 0.1);
-    const x0 = Math.round(c * CELL) + m, y0 = Math.round(r * CELL) + m;
-    const x1 = Math.round((c + 1) * CELL) - m, y1 = Math.round((r + 1) * CELL) - m;
-    const iw = x1 - x0, ih = y1 - y0;
+  /* Zoom : ré-échantillonne une case en Z×Z depuis l'image pleine résolution. */
+  function sampleCell(hi, H, r, c) {
+    const out = new Uint8Array(Z * Z), m = 0.08;
+    const { g, w, h } = hi;
+    for (let y = 0; y < Z; y++) for (let x = 0; x < Z; x++) {
+      const u = (c + m + (1 - 2 * m) * (x + 0.5) / Z) * CELL, v = (r + m + (1 - 2 * m) * (y + 0.5) / Z) * CELL;
+      const [px, py] = H(u, v);
+      const xi = Math.min(w - 2, Math.max(0, Math.floor(px))), yi = Math.min(h - 2, Math.max(0, Math.floor(py)));
+      const fx = Math.min(1, Math.max(0, px - xi)), fy = Math.min(1, Math.max(0, py - yi)), i = yi * w + xi;
+      out[y * Z + x] = (g[i] * (1 - fx) + g[i + 1] * fx) * (1 - fy) + (g[i + w] * (1 - fx) + g[i + w + 1] * fx) * fy;
+    }
+    return out;
+  }
+  /* Chiffre d'une case zoomée : seuil d'Otsu local, on écarte les morceaux de quadrillage (qui touchent le bord). */
+  function zoomDigit(cg) {
+    // fond local (fenêtre plus large qu'un trait) : insensible aux ombres et à l'épaisseur
+    const r = Math.round(Z / 5), W = Z + 1, I = new Float64Array(W * W);
+    for (let y = 0; y < Z; y++) { let row = 0; for (let x = 0; x < Z; x++) { row += cg[y * Z + x]; I[(y + 1) * W + x + 1] = I[y * W + x + 1] + row; } }
+    const dark = new Float32Array(Z * Z);
+    let dmax = 0;
+    for (let y = 0; y < Z; y++) {
+      const y0 = Math.max(0, y - r), y1 = Math.min(Z, y + r + 1);
+      for (let x = 0; x < Z; x++) {
+        const x0 = Math.max(0, x - r), x1 = Math.min(Z, x + r + 1);
+        const mean = (I[y1 * W + x1] - I[y0 * W + x1] - I[y1 * W + x0] + I[y0 * W + x0]) / ((y1 - y0) * (x1 - x0));
+        const d = mean - cg[y * Z + x];
+        dark[y * Z + x] = d;
+        if (d > dmax && x > Z * 0.15 && x < Z * 0.85 && y > Z * 0.15 && y < Z * 0.85) dmax = d;
+      }
+    }
+    if (dmax < 22) return null;                                   // rien d'assez sombre au centre : case vide
+    const bin = new Uint8Array(Z * Z);
+    for (let i = 0; i < Z * Z; i++) bin[i] = dark[i] > Math.max(12, dmax * 0.35) ? 1 : 0;
     const comps = [];
-    components(bin, S, x0, y0, x1, y1, (k) => comps.push(k));
+    components(bin, Z, 0, 0, Z, Z, (k) => comps.push(k));
+    const edge = (k) => k.minx <= 0 || k.miny <= 0 || k.maxx >= Z - 1 || k.maxy >= Z - 1;
     let best = null;
     for (const k of comps) {
       const kw = k.maxx - k.minx + 1, kh = k.maxy - k.miny + 1;
-      if (k.n < 8 || kh < ih * 0.2 || kh > ih * 0.98 || kw > iw * 0.85) continue;
-      const cx = (k.minx + k.maxx) / 2 - x0, cy = (k.miny + k.maxy) / 2 - y0;
-      if (cx < iw * 0.15 || cx > iw * 0.85 || cy < ih * 0.15 || cy > ih * 0.85) continue;
+      if (k.n < Z * Z * 0.003 || kh < Z * 0.12 || kh > Z * 0.97 || kw > Z * 0.85) continue;
+      if (edge(k) && (kw > Z * 0.6 || kh > Z * 0.9 || k.n < Z * Z * 0.02)) continue;
+      const cx = (k.minx + k.maxx) / 2, cy = (k.miny + k.maxy) / 2;
+      if (cx < Z * 0.18 || cx > Z * 0.82 || cy < Z * 0.18 || cy > Z * 0.82) continue;
       if (!best || k.n > best.n) best = k;
     }
     if (!best) return null;
-    // regroupe les morceaux voisins (chiffre cassé par le seuillage)
     const bx = { minx: best.minx, maxx: best.maxx, miny: best.miny, maxy: best.maxy };
     const pix = new Set(best.pix);
     for (const k of comps) {
-      if (k === best || k.n < 4) continue;
-      if (k.maxx >= bx.minx - 2 && k.minx <= bx.maxx + 2 && k.maxy >= bx.miny - 2 && k.miny <= bx.maxy + 2) {
+      if (k === best || edge(k) || k.n < 6) continue;
+      if (k.maxx >= bx.minx - 3 && k.minx <= bx.maxx + 3 && k.maxy >= bx.miny - 3 && k.miny <= bx.maxy + 3) {
         k.pix.forEach((p) => pix.add(p));
         bx.minx = Math.min(bx.minx, k.minx); bx.maxx = Math.max(bx.maxx, k.maxx);
         bx.miny = Math.min(bx.miny, k.miny); bx.maxy = Math.max(bx.maxy, k.maxy);
       }
     }
-    return normalize((x, y) => (pix.has(y * S + x) ? 1 : 0), bx);
+    const has = (x, y) => pix.has(y * Z + x);
+    return { v: normalize((x, y) => (has(x, y) ? 1 : 0), bx), holes: holes(has, bx) };
+  }
+  function rank(sc) {
+    const order = [1, 2, 3, 4, 5, 6, 7, 8, 9].sort((a, b) => sc[b] - sc[a]);
+    return { d: order[0], alt: order[1], conf: sc[order[0]] - sc[order[1]], score: sc[order[0]] };
   }
 
   /* Corrige les doublons en basculant les cases les moins sûres vers leur 2e choix. */
@@ -275,15 +365,19 @@
       k.pix = null;
     });
     if (!grid || grid.area < img.w * img.h * 0.08) throw new Error('Grille introuvable');
-    const wp = warp(img, [grid.tl, grid.tr, grid.br, grid.bl]);
-    const wb = threshold(wp.g, S, S, 25, 8);
+    const corners = [grid.tl, grid.tr, grid.br, grid.bl];
+    const wp = warp(img, corners);                       // aperçu
+    // zoom : on relit chaque case dans la photo en haute résolution
+    const hi = toGray(bmp, 2400), k = hi.w / img.w;
+    const H = homography(corners.map(([x, y]) => [(x + 0.5) * k - 0.5, (y + 0.5) * k - 0.5]));
     const tpl = templates();
     const vecs = [], info = [], digits = new Array(81).fill(0);
     for (let i = 0; i < 81; i++) {
-      const v = cellDigit(wb, Math.floor(i / 9), i % 9);
-      vecs.push(v);
-      if (!v) { info.push({ empty: true, conf: 1 }); continue; }
-      const rk = rank(scores(v, tpl));
+      const cg = sampleCell(hi, H, Math.floor(i / 9), i % 9);
+      const cd = zoomDigit(cg);
+      vecs.push(cd);
+      if (!cd) { info.push({ empty: true, conf: 1 }); continue; }
+      const rk = rank(scores(cd, tpl));
       info.push(rk); digits[i] = rk.d;
     }
     // 2e passe : modèles appris sur la police de la grille
@@ -292,9 +386,9 @@
       const pick = [];
       for (let i = 0; i < 81; i++) if (digits[i] === d && info[i].conf > 0.04) pick.push(vecs[i]);
       if (!pick.length) continue;
-      const m = new Float32Array(NW * NH);
-      pick.forEach((v) => { for (let k = 0; k < m.length; k++) m[k] += v[k]; });
-      own.push({ d, v: center(m) });
+      const m = new Float32Array(NW * NH), hc = [0, 0, 0];
+      pick.forEach((cd) => { for (let j = 0; j < m.length; j++) m[j] += cd.v[j]; hc[cd.holes]++; });
+      own.push({ d, v: center(m), holes: hc.indexOf(Math.max(...hc)) });
     }
     if (own.length >= 5) {
       for (let i = 0; i < 81; i++) {

@@ -4,7 +4,7 @@
   const E = window.SudokuEngine;
   const DIFFS = E.DIFFS;
   const $ = (id) => document.getElementById(id);
-  const VERSION = '1.3.1';
+  const VERSION = '1.3.2';
 
   /* ================= Utilitaires ================= */
   function h(tag, attrs, html) {
