@@ -4,7 +4,7 @@
   const E = window.SudokuEngine;
   const DIFFS = E.DIFFS;
   const $ = (id) => document.getElementById(id);
-  const VERSION = '1.5.0';
+  const VERSION = '1.5.1';
 
   /* ================= Utilitaires ================= */
   function h(tag, attrs, html) {
@@ -1013,7 +1013,7 @@
   }
   function noteTalk(after) {
     const bad = noteErrors();
-    say('sad', 'Attention : tes notes en ' + bad.map(cname).join(', ') + ' ont rayé le bon chiffre. Je ne peux pas m\'appuyer dessus.', [
+    say('sad', 'Tes notes en ' + bad.map(cname).join(', ') + ' ne contiennent pas le bon chiffre : il manque un candidat. Je les ignore pour raisonner.', [
       { label: 'Recalcule ces notes', primary: true, fn: () => {
         hint();
         const before = bad.map(snapshot);
@@ -1022,6 +1022,7 @@
         bad.forEach((c) => { game.notes[c] = cands[c]; });
         commit(before); save(); after();
       } },
+      { label: 'Continue quand même', fn: guide },
       { label: 'Je corrige moi-même', ghost: true, fn: () => closeCoach() },
     ], { hl: { active: true, zone: new Set(), rm: new Set(bad) } });
   }
@@ -1054,6 +1055,7 @@
     ]);
     say('neutral', greet, [
       { label: 'Guide-moi', primary: true, fn: guide },
+      ...(noteErrors().length ? [{ label: 'Vérifie mes notes', fn: () => noteTalk(guide) }] : []),
       { label: 'J\'ai une idée à tester', fn: askIdea },
       { label: 'Je tente une hypothèse', fn: () => { closeCoach(); startHypo(); } },
       BYE,
@@ -1088,7 +1090,8 @@
   /* --- Mode « Guide-moi » --- */
   function guide() {
     if (realErrors().length) { errorTalk(guide); return; }
-    if (noteErrors().length) { noteTalk(guide); return; }
+    const nb = noteErrors();
+    if (nb.length) toast('Notes incomplètes en ' + nb.slice(0, 3).map(cname).join(', ') + (nb.length > 3 ? '…' : '') + ' : je les ignore');
     const vals = baseVals();
     const step = E.nextStep(lay(), vals, known());
     if (!step) {
