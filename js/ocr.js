@@ -31,7 +31,11 @@
     ctx.drawImage(src, 0, 0, w, h);
     const d = ctx.getImageData(0, 0, w, h).data;
     const g = new Uint8Array(w * h);
-    for (let i = 0; i < w * h; i++) g[i] = (d[i * 4] * 299 + d[i * 4 + 1] * 587 + d[i * 4 + 2] * 114) / 1000;
+    // canal le plus clair : l'encre de couleur (cadre bleu, décor) devient « papier », seul le noir reste
+    for (let i = 0; i < w * h; i++) {
+      const r = d[i * 4], gg = d[i * 4 + 1], b = d[i * 4 + 2];
+      g[i] = 0.8 * Math.max(r, gg, b) + 0.2 * (r * 0.299 + gg * 0.587 + b * 0.114);
+    }
     return { g, w, h, canvas: cv };
   }
   /* Seuillage adaptatif (moyenne locale, image intégrale). 1 = encre. */
@@ -160,6 +164,7 @@
     }
     return center(blur(v));
   }
+  function aspect(bx) { return (bx.maxx - bx.minx + 1) / (bx.maxy - bx.miny + 1); }
   function blur(v) { // flou 3×3 : rend la comparaison tolérante à l'épaisseur du trait
     const o = new Float32Array(v.length);
     for (let y = 0; y < NH; y++) for (let x = 0; x < NW; x++) {
@@ -227,7 +232,7 @@
       }
       if (bx.maxx < 0) continue;
       const has = (x, y) => a[(y * 80 + x) * 4 + 3] > 110;
-      TEMPLATES.push({ d, v: normalize((x, y) => (has(x, y) ? 1 : 0), bx), holes: holes(has, bx) });
+      TEMPLATES.push({ d, v: normalize((x, y) => (has(x, y) ? 1 : 0), bx), holes: holes(has, bx), asp: aspect(bx) });
     }
     return TEMPLATES;
   }
@@ -236,6 +241,7 @@
     for (const t of tpl) {
       let s = dot(cd.v, t.v);
       if (cd.holes != null && t.holes != null && cd.holes !== t.holes) s -= 0.12;
+      if (cd.asp != null && t.asp != null) s -= 0.8 * Math.max(0, Math.abs(cd.asp - t.asp) - 0.08);
       if (s > best[t.d]) best[t.d] = s;
     }
     return best;
@@ -313,7 +319,7 @@
       }
     }
     const has = (x, y) => pix.has(y * Z + x);
-    return { v: normalize((x, y) => (has(x, y) ? 1 : 0), bx), holes: holes(has, bx) };
+    return { v: normalize((x, y) => (has(x, y) ? 1 : 0), bx), holes: holes(has, bx), asp: aspect(bx) };
   }
   function rank(sc) {
     const order = [1, 2, 3, 4, 5, 6, 7, 8, 9].sort((a, b) => sc[b] - sc[a]);
@@ -387,8 +393,9 @@
       for (let i = 0; i < 81; i++) if (digits[i] === d && info[i].conf > 0.04) pick.push(vecs[i]);
       if (!pick.length) continue;
       const m = new Float32Array(NW * NH), hc = [0, 0, 0];
-      pick.forEach((cd) => { for (let j = 0; j < m.length; j++) m[j] += cd.v[j]; hc[cd.holes]++; });
-      own.push({ d, v: center(m), holes: hc.indexOf(Math.max(...hc)) });
+      let as = 0;
+      pick.forEach((cd) => { for (let j = 0; j < m.length; j++) m[j] += cd.v[j]; hc[cd.holes]++; as += cd.asp; });
+      own.push({ d, v: center(m), holes: hc.indexOf(Math.max(...hc)), asp: as / pick.length });
     }
     if (own.length >= 5) {
       for (let i = 0; i < 81; i++) {

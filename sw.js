@@ -1,5 +1,5 @@
 /* Service worker : réseau d'abord (mises à jour immédiates), cache en secours (hors ligne). */
-const CACHE = 'sudoku-v1.3.2';
+const CACHE = 'sudoku-v1.3.3';
 const ASSETS = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'js/engine.js', 'js/worker.js', 'js/lessons.js', 'js/ocr.js', 'js/app.js',
