@@ -4,7 +4,7 @@
   const E = window.SudokuEngine;
   const DIFFS = E.DIFFS;
   const $ = (id) => document.getElementById(id);
-  const VERSION = '1.5.1';
+  const VERSION = '1.5.2';
 
   /* ================= Utilitaires ================= */
   function h(tag, attrs, html) {
@@ -652,6 +652,16 @@
     game.vals[c] = 0; game.notes[c] = 0;
     commit(b); fx.tap(); renderGame(); save();
   }
+  function clearNotes() {
+    if (!game || game.finished) return;
+    const cells = [];
+    game.notes.forEach((m, c) => { if (m) cells.push(c); });
+    if (!cells.length) { toast('Aucune note à effacer'); return; }
+    const before = cells.map(snapshot);
+    cells.forEach((c) => { game.notes[c] = 0; });
+    commit(before); fx.tap(); renderGame(); save();
+    toast(cells.length + ' case' + (cells.length > 1 ? 's' : '') + ' vidée' + (cells.length > 1 ? 's' : '') + ' · « Annuler » pour revenir');
+  }
   function undo() {
     if (!game || !game.undo.length || game.finished) return;
     if (game.hypo && game.undo.length <= game.hypo.undoLen) { toast('Abandonne l\'hypothèse pour revenir plus loin'); return; }
@@ -718,6 +728,7 @@
         const done = () => toast('Code copié : ' + game.code);
         if (navigator.clipboard) navigator.clipboard.writeText(game.code).then(done, () => toast(game.code, 4000)); else toast(game.code, 4000);
       }],
+      ['Effacer toutes les notes', clearNotes],
       ['Recommencer la grille', async () => {
         if (!(await confirmBox('Recommencer ?', 'Toutes tes saisies seront effacées. Le chrono continue.', 'Recommencer', true))) return;
         game.vals = game.puzzle.slice(); game.notes = game.notes.map(() => 0); game.undo = []; game.redo = []; game.coachElims = []; game.hypo = null;
