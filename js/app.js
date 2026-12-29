@@ -4,7 +4,7 @@
   const E = window.SudokuEngine;
   const DIFFS = E.DIFFS;
   const $ = (id) => document.getElementById(id);
-  const VERSION = '1.3.3';
+  const VERSION = '1.4.0';
 
   /* ================= Utilitaires ================= */
   function h(tag, attrs, html) {
@@ -189,17 +189,17 @@
   }
 
   const BASE_XP = [10, 20, 35, 60, 100, 160];
-  const SIZE_F = { 4: 0.3, 6: 0.6, 9: 1 };
+  const SIZE_F = { 4: 0.3, 6: 0.6, 8: 0.85, 9: 1, 10: 1.3, 12: 1.8, 15: 2.6, 16: 3 };
   const TARGET_MIN = [5, 8, 12, 20, 32, 50];
   function computeXp(g, elapsed) {
-    const base = BASE_XP[g.diff] * SIZE_F[g.n];
-    const lines = [['Grille ' + DIFFS[g.diff] + ' ' + g.n + '×' + g.n, Math.round(base) + ' XP']];
+    const base = BASE_XP[g.diff] * (SIZE_F[g.n] || 1) * (g.reg ? 1.15 : 1);
+    const lines = [['Grille ' + DIFFS[g.diff] + ' ' + fmtName(g), Math.round(base) + ' XP']];
     let mult = 1;
     if (!g.errors) { mult += 0.25; lines.push(['Sans erreur', '+25 %']); }
     if (!g.hints) { mult += 0.25; lines.push(['Sans indice', '+25 %']); }
     else { const p = Math.min(0.6, g.hints * 0.1); mult -= p; lines.push(['Coach (' + g.hints + ')', '−' + Math.round(p * 100) + ' %']); }
     if (g.hypoCount) { const p = Math.min(0.2, g.hypoCount * 0.05); mult -= p; lines.push(['Hypothèses (' + g.hypoCount + ')', '−' + Math.round(p * 100) + ' %']); }
-    const target = TARGET_MIN[g.diff] * 60 * (g.n === 9 ? 1 : g.n === 6 ? 0.45 : 0.2);
+    const target = TARGET_MIN[g.diff] * 60 * Math.pow(g.n / 9, 2.2);
     if (elapsed < target) { const b = 0.5 * (1 - elapsed / target); mult += b; lines.push(['Rapidité', '+' + Math.round(b * 100) + ' %']); }
     const st = Math.min(0.5, 0.05 * liveStreak());
     if (st > 0) { mult += st; lines.push(['Série de jours', '+' + Math.round(st * 100) + ' %']); }
@@ -225,6 +225,8 @@
     { id: 's30', em: '🌕', name: 'Mois de feu', desc: 'Série de 30 jours', t: () => S.profile.streak >= 30 },
     { id: 'daily1', em: '☀️', name: 'Rendez-vous', desc: 'Réussir un défi du jour', t: () => S.counters.dailyWins >= 1 },
     { id: 'daily10', em: '🗓️', name: 'Fidèle', desc: '10 défis du jour', t: () => S.counters.dailyWins >= 10 },
+    { id: 'giant', em: '🐘', name: 'Géant', desc: 'Terminer une grille 12×12 ou plus', t: (g) => g && g.n >= 12 },
+    { id: 'jigsaw', em: '🧷', name: 'Casse-tête', desc: 'Terminer une grille Puzzle', t: (g) => g && !!g.reg },
     { id: 'sizes', em: '🧩', name: 'Touche-à-tout', desc: 'Terminer un 4×4, un 6×6 et un 9×9', t: () => [4, 6, 9].every((n) => S.history.some((x) => x.n === n)) },
     { id: 'night', em: '🌙', name: 'Oiseau de nuit', desc: 'Finir une grille entre minuit et 5 h', t: (g) => g && new Date().getHours() < 5 },
     { id: 'pure', em: '🧊', name: 'Logique pure', desc: '9×9 Difficile+ sans indice ni hypothèse', t: (g) => g && g.n === 9 && g.diff >= 3 && !g.hints && !g.hypoCount },
@@ -245,8 +247,14 @@
     return got;
   }
 
+  /* Disposition passée au moteur : n, ou { n, reg } pour les blocs irréguliers (Puzzle). */
+  function layOf(g) { return g.reg ? { n: g.n, reg: g.reg } : g.n; }
+  function lay() { return layOf(game); }
+  function fmtName(g) { return g.n + '×' + g.n + (g.reg ? ' Puzzle' : ''); }
+
   /* ================= Accueil ================= */
-  let pick = { n: S.last.n, diff: S.last.diff };
+  let pick = { n: S.last.n, diff: S.last.diff, jig: !!S.last.jig };
+  const canJig = (n) => n !== 4 && n <= 9;
   function dailyInfo() {
     const d = new Date();
     const diff = [4, 1, 2, 2, 3, 3, 4][d.getDay()];
@@ -270,7 +278,7 @@
     const g = S.current;
     $('resumeCard').classList.toggle('hidden', !g);
     if (g) {
-      $('resumeTitle').textContent = (g.daily ? 'Défi du jour · ' : '') + DIFFS[g.diff] + ' ' + g.n + '×' + g.n;
+      $('resumeTitle').textContent = (g.daily ? 'Défi du jour · ' : '') + DIFFS[g.diff] + ' ' + fmtName(g);
       const filled = g.vals.filter((v) => v).length;
       $('resumeMeta').textContent = fmtTime(g.elapsed) + ' · ' + Math.round((filled / g.vals.length) * 100) + ' % rempli';
       miniBoard($('resumeBoard'), g);
@@ -286,9 +294,12 @@
     $('dailyState').className = 'daily-state' + (done ? ' done' : '');
     $('dailyState').innerHTML = done ? '<svg class="ic"><use href="#i-check"/></svg>' : '';
   };
-  function savePick() { S.last = { n: pick.n, diff: pick.diff }; save(true); }
+  function savePick() { S.last = { n: pick.n, diff: pick.diff, jig: pick.jig }; save(true); }
   function renderPicker() {
+    if (!E.MAX_DIFF[pick.n]) pick.n = 9;
+    if (!canJig(pick.n)) pick.jig = false;
     document.querySelectorAll('#sizeSeg button').forEach((b) => b.classList.toggle('on', +b.dataset.size === pick.n));
+    document.querySelectorAll('#shapeSeg button').forEach((b) => { b.classList.toggle('on', (b.dataset.shape === 'jig') === pick.jig); b.disabled = b.dataset.shape === 'jig' && !canJig(pick.n); });
     const max = E.MAX_DIFF[pick.n];
     if (pick.diff > max) pick.diff = max;
     const list = $('diffList');
@@ -306,7 +317,12 @@
     if (!b) return;
     pick.n = +b.dataset.size; if (pick.diff > E.MAX_DIFF[pick.n]) pick.diff = E.MAX_DIFF[pick.n]; savePick(); fx.tap(); renderPicker();
   });
-  $('playBtn').addEventListener('click', () => newGame({ n: pick.n, diff: pick.diff }));
+  $('shapeSeg').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b || b.disabled) return;
+    pick.jig = b.dataset.shape === 'jig'; savePick(); fx.tap(); renderPicker();
+  });
+  $('playBtn').addEventListener('click', () => newGame({ n: pick.n, diff: pick.diff, jig: pick.jig }));
   $('resumeCard').addEventListener('click', () => { if (S.current) { loadGame(S.current); show('game'); } });
   $('dailyCard').addEventListener('click', () => {
     const di = dailyInfo();
@@ -343,7 +359,7 @@
   function startGame(p, opts) {
     S.counters.played++;
     S.current = {
-      code: p.code, n: p.n, diff: opts.diff, daily: opts.daily || null, imported: !!opts.imported,
+      code: p.code, n: p.n, reg: p.reg || null, diff: opts.diff, daily: opts.daily || null, imported: !!opts.imported,
       puzzle: p.puzzle, solution: p.solution, vals: p.puzzle.slice(), notes: new Array(p.n * p.n).fill(0),
       elapsed: 0, errors: 0, hints: 0, coachElims: [], undo: [], redo: [], finished: false, started: Date.now(),
     };
@@ -356,10 +372,10 @@
     const btn = $('playBtn');
     btn.disabled = true; btn.textContent = 'Génération…';
     let p;
-    try { p = await run('generate', { n: opts.n, diff: opts.diff, code: opts.code || E.makeCode(opts.n, opts.diff) }); }
+    try { p = await run('generate', { n: opts.n, diff: opts.diff, code: opts.code || E.makeCode(opts.n, opts.diff, null, opts.jig) }); }
     catch (e) { toast('Erreur de génération'); btn.disabled = false; btn.textContent = 'Jouer'; return; }
     btn.disabled = false; btn.textContent = 'Jouer';
-    S.last = { n: opts.n, diff: opts.diff };
+    if (!opts.daily) S.last = { n: opts.n, diff: opts.diff, jig: !!opts.jig };
     startGame(p, opts);
   }
   function loadGame(g) {
@@ -375,7 +391,7 @@
   onShow.game = function () {
     if (!game) return;
     $('gameTitle').textContent = (game.daily ? 'Défi · ' : game.imported ? 'Papier · ' : '') + DIFFS[game.diff];
-    $('gameSub').textContent = game.n + '×' + game.n + ' · ' + game.code;
+    $('gameSub').textContent = fmtName(game) + ' · ' + game.code;
     $('timerBtn').classList.toggle('notime', !S.settings.timer);
     buildPad();
     gameZoom.reset();
@@ -408,19 +424,19 @@
   });
 
   /* --- Rendu du plateau (partagé avec l'académie) --- */
-  function noteDims(n) { return n === 9 ? [3, 3] : n === 6 ? [3, 2] : [2, 2]; }
   function renderBoard(el, m) {
-    const n = m.n, g = E.geometry(n);
+    const n = m.n, g = E.geometry(m.reg ? { n, reg: m.reg } : n);
     el.style.setProperty('--n', n);
-    const [nc, nr] = noteDims(n);
+    el.classList.toggle('big', n > 9);
+    const nc = g.bc, nr = g.br;
     const hl = m.hl || {};
     const selV = m.sel >= 0 ? m.vals[m.sel] : 0;
     let html = '';
     for (let c = 0; c < n * n; c++) {
       const r = g.rowOf[c], k = g.colOf[c];
       const cls = ['cell'];
-      if ((k + 1) % g.bc === 0 && k !== n - 1) cls.push('bR');
-      if ((r + 1) % g.br === 0 && r !== n - 1) cls.push('bB');
+      if (k !== n - 1 && g.boxOf[c] !== g.boxOf[c + 1]) cls.push('bR');
+      if (r !== n - 1 && g.boxOf[c] !== g.boxOf[c + n]) cls.push('bB');
       if (k === n - 1) cls.push('eR');
       if (r === n - 1) cls.push('eB');
       const v = m.vals[c];
@@ -482,7 +498,7 @@
     if (!game) return;
     const given = game.puzzle.map((v) => !!v);
     renderBoard($('board'), {
-      n: game.n, vals: game.vals, given, notes: game.notes, sel: ui.sel,
+      n: game.n, reg: game.reg, vals: game.vals, given, notes: game.notes, sel: ui.sel,
       highlight: S.settings.highlight,
       errs: S.settings.errors === 'instant' || ui.showErrs ? wrongSet() : null,
       hl: coach.hl, pop: ui.pop, wave: ui.wave, hyp: hypoCells(),
@@ -496,7 +512,7 @@
     const hy = game.hypo;
     $('hypoBar').classList.toggle('hidden', !hy);
     $('hypoBtn').classList.toggle('on', !!hy);
-    if (hy) $('hypoLabel').textContent = hy.anchor ? 'Pari : ' + E.cellName(E.geometry(game.n), hy.anchor[0]) + ' = ' + hy.anchor[1] : 'Pari : joue un chiffre';
+    if (hy) $('hypoLabel').textContent = hy.anchor ? 'Pari : ' + E.cellName(E.geometry(lay()), hy.anchor[0]) + ' = ' + hy.anchor[1] : 'Pari : joue un chiffre';
   }
   function updateMeta() {
     if (!game) return;
@@ -507,8 +523,9 @@
   function buildPad() {
     const pad = $('pad');
     pad.innerHTML = '';
-    pad.style.setProperty('--cols', game.n);
+    pad.style.setProperty('--cols', game.n > 9 ? Math.ceil(game.n / 2) : game.n);
     pad.classList.toggle('wide', game.n < 9);
+    pad.classList.toggle('two', game.n > 9);
     for (let d = 1; d <= game.n; d++) {
       pad.appendChild(h('button', { class: 'key', 'data-d': d }, '<b>' + d + '</b><small></small>'));
     }
@@ -549,7 +566,7 @@
     placeValue(c, d, true);
   }
   function placeValue(c, d, byUser) {
-    const g = E.geometry(game.n);
+    const g = E.geometry(lay());
     const before = [snapshot(c)];
     if (S.settings.autoClean) for (const p of g.peers[c]) if (game.notes[p] & (1 << (d - 1))) before.push(snapshot(p));
     game.vals[c] = d; game.notes[c] = 0;
@@ -616,7 +633,7 @@
   function fillNotes() {
     if (!game || game.finished) return;
     const hc = hypoCells();
-    const cands = E.candidates(game.n, game.vals.map((v, c) => (v === game.solution[c] || game.puzzle[c] || hc.has(c) ? v : 0)), known());
+    const cands = E.candidates(lay(), game.vals.map((v, c) => (v === game.solution[c] || game.puzzle[c] || hc.has(c) ? v : 0)), known());
     const before = [];
     for (let c = 0; c < cands.length; c++) if (!game.vals[c]) { before.push(snapshot(c)); game.notes[c] = cands[c]; }
     commit(before); renderGame(); save();
@@ -672,6 +689,7 @@
     if (current !== 'game' || !game || !$('modal').classList.contains('hidden')) return;
     const n = game.n;
     if (/^[1-9]$/.test(e.key) && +e.key <= n) { input(+e.key); return; }
+    if (n > 9 && /^[a-g]$/i.test(e.key) && 9 + parseInt(e.key, 17) - 9 <= n) { input(parseInt(e.key, 17)); return; }
     if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') { erase(); return; }
     if (e.key === 'n' || e.key === 'N') { ui.notes = !ui.notes; renderGame(); return; }
     if ((e.ctrlKey || e.metaKey) && e.key === 'z') { undo(); return; }
@@ -710,10 +728,10 @@
     c.wins++; c.timeTotal += secs; c.hints += g.hints;
     if (!g.errors && !g.hints) c.perfect++;
     if (g.daily) { c.dailyWins++; S.daily[g.daily] = { time: secs, xp }; }
-    const bk = g.n + '-' + g.diff;
+    const bk = g.n + (g.reg ? 'P' : '') + '-' + g.diff;
     const record = !S.best[bk] || secs < S.best[bk];
     if (record) S.best[bk] = secs;
-    S.history.unshift({ date: Date.now(), n: g.n, diff: g.diff, code: g.code, time: secs, errors: g.errors, hints: g.hints, xp, daily: !!g.daily });
+    S.history.unshift({ date: Date.now(), n: g.n, diff: g.diff, code: g.code, time: secs, errors: g.errors, hints: g.hints, xp, daily: !!g.daily, reg: g.reg ? 1 : 0 });
     if (S.history.length > 300) S.history.length = 300;
     const badges = checkBadges(g, secs);
     const after = levelOf(p.xp);
@@ -927,8 +945,8 @@
     if (!silent) renderGame();
   }
   const BYE = { label: 'Merci, je continue', ghost: true, fn: () => closeCoach() };
-  function cname(c) { return E.cellName(E.geometry(game.n), c); }
-  function boxOfCell(c) { const g = E.geometry(game.n); return new Set(g.units[g.boxOf[c]].cells); }
+  function cname(c) { return E.cellName(E.geometry(lay()), c); }
+  function boxOfCell(c) { const g = E.geometry(lay()); return new Set(g.units[g.boxOf[c]].cells); }
   function hint() { game.hints++; updateMeta(); }
   function digitChoices(ds, onPick) { return ds.map((d) => ({ label: String(d), fn: () => onPick(d) })); }
 
@@ -956,7 +974,7 @@
         hint();
         const before = bad.map(snapshot);
         bad.forEach((c) => { game.notes[c] = 0; });
-        const cands = E.candidates(game.n, baseVals(), known());
+        const cands = E.candidates(lay(), baseVals(), known());
         bad.forEach((c) => { game.notes[c] = cands[c]; });
         commit(before); save(); after();
       } },
@@ -1008,7 +1026,7 @@
     say('sad', 'Avant tout… une erreur s\'est glissée dans ta grille. Je ne peux pas raisonner sur du sable !', [
       { label: 'Où ça ?', primary: true, fn: () => {
         hint();
-        say('sly', 'Fouille le bloc ' + (E.geometry(game.n).boxOf[wrong[0]] + 1) + '.' + (wrong.length > 1 ? ' Et ce n\'est pas la seule…' : ''), [
+        say('sly', 'Fouille le bloc ' + (E.geometry(lay()).boxOf[wrong[0]] + 1) + '.' + (wrong.length > 1 ? ' Et ce n\'est pas la seule…' : ''), [
           { label: 'Corrige pour moi', fn: () => { hint(); eraseCells(wrong); after(); } },
           BYE,
         ], { hl: { active: true, zone: boxOfCell(wrong[0]) } });
@@ -1028,9 +1046,9 @@
     if (realErrors().length) { errorTalk(guide); return; }
     if (noteErrors().length) { noteTalk(guide); return; }
     const vals = baseVals();
-    const step = E.nextStep(game.n, vals, known());
+    const step = E.nextStep(lay(), vals, known());
     if (!step) {
-      const cands = E.candidates(game.n, vals, known());
+      const cands = E.candidates(lay(), vals, known());
       let best = -1;
       for (let c = 0; c < cands.length; c++) if (!vals[c] && (best < 0 || E.pop(cands[c]) < E.pop(cands[best]))) best = c;
       say('sad', 'Même moi, je sèche sur celle-là. Je te souffle la case ' + cname(best) + ' ?', [
@@ -1048,12 +1066,12 @@
       { label: 'Je vois, je joue !', primary: true, fn: () => { closeCoach(); quip('happy', 'Vas-y, je te regarde 👀'); } },
       { label: 'Un indice de plus', fn: () => guide2(ctx) },
       { label: 'Montre-moi', ghost: true, fn: () => guide3(ctx) },
-    ], { hl: stepHighlight(step, 1, game.n, vals, known()) });
+    ], { hl: stepHighlight(step, 1, lay(), vals, known()) });
   }
   function guide2(ctx) {
     hint();
     const s = ctx.step;
-    const hl = stepHighlight(s, 2, game.n, ctx.vals, known());
+    const hl = stepHighlight(s, 2, lay(), ctx.vals, known());
     const more = { label: 'Montre-moi', ghost: true, fn: () => guide3(ctx) };
     if (s.tech === 'contradiction') {
       say('think', 'Ici, il faut raisonner par l\'absurde. ' + s.hint2, [
@@ -1085,7 +1103,7 @@
   }
   function askPlaceDigit(ctx) {
     const s = ctx.step, c = s.place[0];
-    const cands = E.candidates(game.n, ctx.vals, known())[c];
+    const cands = E.candidates(lay(), ctx.vals, known())[c];
     say('happy', 'Exact, c\'est bien ' + cname(c) + ' ! Et quel chiffre va là ?', digitChoices(E.digitsOf(cands), (d) => {
       if (d === s.place[1]) {
         closeCoach(true); ui.sel = c; placeValue(c, d, false);
@@ -1093,7 +1111,7 @@
       } else say('laugh', 'Ha ! Non. Regarde bien sa ligne, sa colonne et son bloc…', digitChoices(E.digitsOf(cands), (d2) => {
         if (d2 === s.place[1]) { closeCoach(true); ui.sel = c; placeValue(c, d2, false); afterStep('Voilà ! Il fallait chercher un peu.'); }
         else guide3(ctx);
-      }), { hl: { active: true, zone: new Set(E.geometry(game.n).peers[c].concat([c])), tgt: new Set([c]) }, digits: true });
+      }), { hl: { active: true, zone: new Set(E.geometry(lay()).peers[c].concat([c])), tgt: new Set([c]) }, digits: true });
     }), { hl: { active: true, zone: boxOfCell(c), tgt: new Set([c]) }, digits: true });
   }
   function guide3(ctx, earned) {
@@ -1104,7 +1122,7 @@
     say(earned ? 'happy' : 'neutral', s.name + ' ! ' + s.text, [
       { label: s.place ? 'Placer le ' + s.place[1] : 'Éliminer', primary: true, fn: () => { applyStepToGame(s); afterStep(); } },
       { label: 'Je le fais moi-même', ghost: true, fn: () => closeCoach() },
-    ], { hl: stepHighlight(s, 3, game.n, ctx.vals, known()) });
+    ], { hl: stepHighlight(s, 3, lay(), ctx.vals, known()) });
   }
   function praise() { buzz(10); }
   function afterStep(msg) {
@@ -1129,7 +1147,7 @@
   /* --- Déroulé d'une chaîne par l'absurde --- */
   function walk(opts) {
     // opts : { start, chain, contra, contraText, cell, digit, end:[choices], conclusion }
-    const links = E.chainText(game.n, opts.chain);
+    const links = E.chainText(lay(), opts.chain);
     const ghosts = {};
     if (opts.cell != null) ghosts[opts.cell] = opts.digit;
     const chainCells = new Set(Object.keys(ghosts).map(Number));
@@ -1181,12 +1199,12 @@
   function askIdeaDigit(c) {
     ui.sel = c;
     say('neutral', 'Et quel chiffre vois-tu en ' + cname(c) + ' ?', digitChoices(E.digitsOf((1 << game.n) - 1), (d) => judgeIdea(c, d)),
-      { hl: { active: true, zone: new Set(E.geometry(game.n).peers[c]), tgt: new Set([c]) }, digits: true });
+      { hl: { active: true, zone: new Set(E.geometry(lay()).peers[c]), tgt: new Set([c]) }, digits: true });
   }
   function judgeIdea(c, d) {
     think(pickOne(['Hmm… laisse-moi réfléchir', 'Je consulte les astres', 'Je calcule toutes les possibilités']) + '…', () => {
       hint();
-      const r = E.testIdea(game.n, game.vals, known(), c, d);
+      const r = E.testIdea(lay(), game.vals, known(), c, d);
       const hlCell = { active: true, zone: boxOfCell(c), tgt: new Set([c]), ghost: [c, d] };
       if (r.verdict === 'clash') {
         say('laugh', 'Ha ha ! Impossible : ' + r.text + '. Tu me fais marcher ?', [
@@ -1255,7 +1273,7 @@
     if (eliminate && h0.anchor) {
       const [c, d] = h0.anchor;
       if (game.solution[c] !== d) game.coachElims.push([c, d]);
-      if (!game.notes[c]) game.notes[c] = E.candidates(game.n, baseVals(), game.coachElims)[c];
+      if (!game.notes[c]) game.notes[c] = E.candidates(lay(), baseVals(), game.coachElims)[c];
       game.notes[c] &= ~(1 << (d - 1));
       ui.sel = c;
       quip('happy', 'Retour au point de départ, et le ' + d + ' est rayé de ' + cname(c) + '. Bien joué !');
@@ -1265,7 +1283,7 @@
   function judgeHypo() {
     think('Voyons où mène ton hypothèse…', () => {
       hint();
-      const r = E.challenge(game.n, game.vals, known());
+      const r = E.challenge(lay(), game.vals, known());
       const a = game.hypo && game.hypo.anchor;
       const back = { label: a ? 'Revenir et rayer le ' + a[1] : 'Abandonner l\'hypothèse', primary: true, fn: () => abandonHypo(true) };
       if (r.now) {
@@ -1296,7 +1314,7 @@
   /* Contradiction visible dès qu'elle apparaît pendant une hypothèse. */
   function watchHypo() {
     if (!game.hypo) return;
-    const r = E.challenge(game.n, game.vals, known());
+    const r = E.challenge(lay(), game.vals, known());
     if (!r.now) return;
     const a = game.hypo.anchor;
     fx.err();
@@ -1567,16 +1585,19 @@
     ];
     $('kpis').innerHTML = kp.map((k) => '<div class="kpi"><b>' + k[0] + '</b><span>' + k[1] + '</span></div>').join('');
     renderChart();
-    let rec = '<tr><th></th><th>4×4</th><th>6×6</th><th>9×9</th></tr>';
+    const fmts = ['4', '6', '9'];
+    E.SIZES.forEach((n) => ['', 'P'].forEach((p) => { const f = n + p; if (fmts.indexOf(f) < 0 && Object.keys(S.best).some((k) => k.startsWith(f + '-'))) fmts.push(f); }));
+    fmts.sort((a, b) => parseInt(a) - parseInt(b) || a.length - b.length);
+    let rec = '<tr><th></th>' + fmts.map((f) => '<th>' + parseInt(f) + '×' + parseInt(f) + (f.endsWith('P') ? ' P' : '') + '</th>').join('') + '</tr>';
     DIFFS.forEach((d, i) => {
-      rec += '<tr><td>' + d + '</td>' + [4, 6, 9].map((n) => '<td>' + (i > E.MAX_DIFF[n] ? '<span class="muted">·</span>' : S.best[n + '-' + i] ? fmtTime(S.best[n + '-' + i]) : '<span class="muted">—</span>') + '</td>').join('') + '</tr>';
+      rec += '<tr><td>' + d + '</td>' + fmts.map((f) => '<td>' + (i > E.MAX_DIFF[parseInt(f)] ? '<span class="muted">·</span>' : S.best[f + '-' + i] ? fmtTime(S.best[f + '-' + i]) : '<span class="muted">—</span>') + '</td>').join('') + '</tr>';
     });
     $('records').innerHTML = rec;
     const got = BADGES.filter((b) => S.badges[b.id]).length;
     $('badgeCount').textContent = got + ' / ' + BADGES.length;
     $('badges').innerHTML = BADGES.map((b) => '<div class="badge' + (S.badges[b.id] ? ' got' : '') + '"><span class="em">' + b.em + '</span><strong>' + b.name + '</strong><span>' + b.desc + '</span></div>').join('');
     $('history').innerHTML = S.history.length
-      ? S.history.slice(0, 40).map((x) => '<li><span>' + shortDate(x.date) + ' · ' + x.n + '×' + x.n + ' ' + DIFFS[x.diff] + (x.daily ? ' ☀️' : '') + '</span><span>' + fmtTime(x.time) + ' · <span class="xp">+' + x.xp + '</span></span></li>').join('')
+      ? S.history.slice(0, 40).map((x) => '<li><span>' + shortDate(x.date) + ' · ' + fmtName(x) + ' ' + DIFFS[x.diff] + (x.daily ? ' ☀️' : '') + '</span><span>' + fmtTime(x.time) + ' · <span class="xp">+' + x.xp + '</span></span></li>').join('')
       : '<li class="muted">Aucune partie terminée pour l\'instant.</li>';
   };
   function fmtHours(s) { const hh = Math.floor(s / 3600), m = Math.round((s % 3600) / 60); return hh ? hh + ' h ' + m : m + ' min'; }

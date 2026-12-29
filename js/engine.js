@@ -38,10 +38,16 @@
   function lowDigit(m) { let d = 1; while (!(m & 1)) { m >>>= 1; d++; } return d; }
 
   /* ---------- Géométrie ---------- */
-  const GEOMS = { 4: [2, 2], 6: [2, 3], 9: [3, 3] }; // [hauteur bloc, largeur bloc]
+  const GEOMS = { 4: [2, 2], 6: [2, 3], 8: [2, 4], 9: [3, 3], 10: [2, 5], 12: [3, 4], 15: [3, 5], 16: [4, 4] }; // [hauteur bloc, largeur bloc]
+  const SIZES = [4, 6, 8, 9, 10, 12, 15, 16];
   const geoCache = {};
-  function geometry(n) {
-    if (geoCache[n]) return geoCache[n];
+  /* Une « disposition » est soit n (blocs rectangulaires), soit { n, reg } : reg = n×n caractères base 36,
+     le numéro du bloc de chaque case (blocs irréguliers, mode Puzzle). */
+  function sizeOf(L) { return typeof L === 'object' && L ? L.n : +L; }
+  function geometry(L) {
+    const key = typeof L === 'object' && L ? L.n + ':' + L.reg : +L;
+    if (geoCache[key]) return geoCache[key];
+    const n = sizeOf(L), reg = typeof L === 'object' && L ? L.reg : null;
     const [br, bc] = GEOMS[n];
     const N2 = n * n;
     const rows = [], cols = [], boxes = [];
@@ -50,7 +56,7 @@
     const boxesPerRow = n / bc;
     for (let c = 0; c < N2; c++) {
       const r = Math.floor(c / n), k = c % n;
-      const b = Math.floor(r / br) * boxesPerRow + Math.floor(k / bc);
+      const b = reg ? parseInt(reg[c], 36) : Math.floor(r / br) * boxesPerRow + Math.floor(k / bc);
       rows[r].push(c); cols[k].push(c); boxes[b].push(c);
       rowOf[c] = r; colOf[c] = k; boxOf[c] = b;
     }
@@ -69,16 +75,17 @@
       }
       peers.push(p);
     }
-    const g = { n, N2, br, bc, rows, cols, boxes, units, rowOf, colOf, boxOf, peers, sees, ALL: (1 << n) - 1 };
-    geoCache[n] = g;
+    const g = { n, N2, br, bc, jig: !!reg, rows, cols, boxes, units, rowOf, colOf, boxOf, peers, sees, ALL: (1 << n) - 1 };
+    geoCache[key] = g;
     return g;
   }
 
   /* ---------- Solveur par backtracking (unicité / solution) ---------- */
-  function solveCount(grid, n, limit, rng) {
-    const g = geometry(n);
+  function solveCount(grid, L, limit, rng, budget) {
+    const g = geometry(L), n = g.n;
     const vals = Array.from(grid);
     const rowM = new Int32Array(n), colM = new Int32Array(n), boxM = new Int32Array(n);
+    let nodes = 0, aborted = false;
     for (let c = 0; c < g.N2; c++) {
       const v = vals[c];
       if (!v) continue;
@@ -88,6 +95,7 @@
     }
     let count = 0, solution = null;
     function rec() {
+      if (budget && ++nodes > budget) { aborted = true; return; }
       let best = -1, bestMask = 0, bestCnt = 99;
       for (let c = 0; c < g.N2; c++) {
         if (vals[c]) continue;
@@ -105,15 +113,53 @@
         vals[best] = d; rowM[r] |= b; colM[k] |= b; boxM[bx] |= b;
         rec();
         vals[best] = 0; rowM[r] &= ~b; colM[k] &= ~b; boxM[bx] &= ~b;
-        if (count >= limit) return;
+        if (count >= limit || aborted) return;
       }
     }
     rec();
-    return { count, solution };
+    return { count, solution, aborted };
   }
-  function countSolutions(grid, n, limit) { return solveCount(grid, n, limit || 2).count; }
-  function solve(grid, n) { return solveCount(grid, n, 1).solution; }
-  function randomSolution(n, rng) { return solveCount(new Array(n * n).fill(0), n, 1, rng).solution; }
+  function countSolutions(grid, L, limit) { return solveCount(grid, L, limit || 2).count; }
+  function solve(grid, L) { return solveCount(grid, L, 1).solution; }
+  function randomSolution(L, rng) {
+    const N2 = sizeOf(L) * sizeOf(L);
+    for (let t = 0; t < 30; t++) {
+      const r = solveCount(new Array(N2).fill(0), L, 1, rng, 4000 + N2 * 40);
+      if (r.solution) return r.solution;
+    }
+    return null;
+  }
+  /* Blocs irréguliers : on part des blocs rectangulaires et on échange au hasard des cases voisines
+     entre deux blocs, en gardant chaque bloc d'un seul tenant. */
+  function jigsawRegions(n, rng) {
+    const [br, bc] = GEOMS[n], N2 = n * n, per = n / bc;
+    const reg = new Int8Array(N2);
+    for (let c = 0; c < N2; c++) reg[c] = Math.floor(Math.floor(c / n) / br) * per + Math.floor((c % n) / bc);
+    const nb = (c) => { const r = Math.floor(c / n), k = c % n, o = []; if (r) o.push(c - n); if (r < n - 1) o.push(c + n); if (k) o.push(c - 1); if (k < n - 1) o.push(c + 1); return o; };
+    const connected = (b) => {
+      let start = -1, size = 0;
+      for (let c = 0; c < N2; c++) if (reg[c] === b) { size++; if (start < 0) start = c; }
+      const seen = new Set([start]), st = [start];
+      while (st.length) for (const x of nb(st.pop())) if (reg[x] === b && !seen.has(x)) { seen.add(x); st.push(x); }
+      return seen.size === size;
+    };
+    let done = 0;
+    for (let t = 0; t < N2 * 60 && done < N2 * 2; t++) {
+      const a = Math.floor(rng() * N2), ns = nb(a).filter((x) => reg[x] !== reg[a]);
+      if (!ns.length) continue;
+      const b = ns[Math.floor(rng() * ns.length)];
+      // a passe dans le bloc de b ; une case de ce bloc, voisine du bloc de a, passe en échange
+      const A = reg[a], B = reg[b];
+      const cands = [];
+      for (let c = 0; c < N2; c++) if (reg[c] === B && c !== b && nb(c).some((x) => reg[x] === A && x !== a)) cands.push(c);
+      if (!cands.length) continue;
+      const e = cands[Math.floor(rng() * cands.length)];
+      reg[a] = B; reg[e] = A;
+      if (connected(A) && connected(B)) done++;
+      else { reg[a] = A; reg[e] = B; }
+    }
+    return Array.from(reg, (x) => x.toString(36)).join('');
+  }
 
   /* ---------- Noms en français ---------- */
   function cellName(g, c) { return 'L' + (g.rowOf[c] + 1) + 'C' + (g.colOf[c] + 1); }
@@ -159,11 +205,11 @@
   // La notation des grilles n'utilise pas l'absurde (réservé au coach et à l'académie).
   const GRADE_ORDER = TECH_ORDER.filter((t) => t !== 'contradiction');
   const DIFFS = ['Débutant', 'Facile', 'Moyen', 'Difficile', 'Expert', 'Diabolique'];
-  const MAX_DIFF = { 4: 1, 6: 3, 9: 5 };
+  const MAX_DIFF = { 4: 1, 6: 3, 8: 3, 9: 5, 10: 3, 12: 3, 15: 2, 16: 2 };
 
   /* ---------- État logique ---------- */
-  function makeState(n, vals, elims) {
-    const g = geometry(n);
+  function makeState(L, vals, elims) {
+    const g = geometry(L);
     const v = Int8Array.from(vals);
     const cands = new Int32Array(g.N2);
     for (let c = 0; c < g.N2; c++) {
@@ -605,8 +651,8 @@
   }
 
   /* Difficulté (0..5) d'une grille. */
-  function grade(n, puzzle) {
-    const r = logicalSolve(n, puzzle);
+  function grade(L, puzzle) {
+    const r = logicalSolve(L, puzzle), n = sizeOf(L);
     const givens = puzzle.filter((v) => v).length;
     let diff;
     if (!r.solved) diff = 5;
@@ -621,8 +667,8 @@
   }
 
   /* ---------- Génération ---------- */
-  function carve(n, solution, rng, minGivens, symmetric) {
-    const g = geometry(n);
+  function carve(L, solution, rng, minGivens, symmetric, deadline) {
+    const g = geometry(L), n = L, budget = g.n > 9 ? 3000 + g.N2 * 20 : g.jig ? 6000 : 0;
     const puzzle = solution.slice();
     const order = shuffle(Array.from({ length: g.N2 }, (_, i) => i), rng);
     let givens = g.N2;
@@ -632,7 +678,8 @@
       const mate = symmetric ? g.N2 - 1 - c : c;
       const v1 = puzzle[c], v2 = puzzle[mate];
       puzzle[c] = 0; puzzle[mate] = 0;
-      if (countSolutions(puzzle, n, 2) !== 1) { puzzle[c] = v1; puzzle[mate] = v2; }
+      const r = (deadline && Date.now() > deadline) ? { count: 2 } : solveCount(puzzle, n, 2, null, budget);
+      if (r.count !== 1 || r.aborted) { puzzle[c] = v1; puzzle[mate] = v2; }
       else givens -= (mate === c ? 1 : 2);
     }
     return puzzle;
@@ -643,39 +690,53 @@
     6: [20, 14, 0, 0],
     4: [8, 5],
   };
+  function targetGivens(n, diff, jig) {
+    if (jig) return Math.round([0.5, 0.4, 0.3, 0.27, 0.24, 0][diff] * n * n);
+    if (TARGET_GIVENS[n]) return TARGET_GIVENS[n][diff];
+    return [0.52, 0.42, 0, 0][diff] * n * n | 0;
+  }
 
-  function generate(n, diff, code) {
+  function generate(n, diff, code, jig) {
+    const p = parseCode(code || '');
+    if (p) { n = p.n; diff = p.diff; jig = p.jig; }
     diff = Math.min(diff, MAX_DIFF[n]);
-    code = code || makeCode(n, diff);
+    code = code || makeCode(n, diff, null, jig);
     const rng = rngFromSeed(code);
-    const tries = [6, 10, 150, 150, 400, 600][diff] * (n < 9 ? 4 : 1);
+    const big = n > 9, t0 = Date.now(), budget = big ? 9000 : jig ? 7000 : 25000;
+    const tries = big ? [2, 3, 12, 20][diff] : jig ? [4, 6, 40, 40, 60, 80][diff] : [6, 10, 150, 150, 400, 600][diff] * (n < 9 ? 4 : 1);
     let best = null;
     for (let t = 0; t < tries; t++) {
-      const sol = randomSolution(n, rng);
-      const sym = n === 9 && (diff <= 3 || rng() < 0.5);
-      const puzzle = carve(n, sol, rng, TARGET_GIVENS[n][diff], sym);
-      const gr = grade(n, puzzle);
+      let L = n, sol = null;
+      for (let j = 0; j < 40 && !sol; j++) {
+        L = jig ? { n, reg: jigsawRegions(n, rng) } : n;
+        sol = randomSolution(L, rng);
+      }
+      if (!sol) continue;
+      const sym = !jig && n === 9 && (diff <= 3 || rng() < 0.5);
+      const puzzle = carve(L, sol, rng, targetGivens(n, diff, jig), sym, big || jig ? t0 + budget * 0.8 : 0);
+      const gr = grade(L, puzzle);
       const dist = Math.abs(gr.diff - diff) * 10 + (diff >= 4 && !gr.solved && diff === 5 ? 1 : 0);
-      if (!best || dist < best.dist) best = { puzzle, solution: sol, grade: gr, dist };
+      if (!best || dist < best.dist) best = { puzzle, solution: sol, grade: gr, dist, reg: jig ? L.reg : null };
       if (gr.diff === diff && (diff < 5 || gr.solved || t > tries / 2)) break;
+      if (best && Date.now() - t0 > budget) break;
     }
-    return { n, diff, code, puzzle: best.puzzle, solution: best.solution, grade: best.grade.diff, used: best.grade.used, givens: best.grade.givens };
+    return { n, reg: best.reg, diff, code, puzzle: best.puzzle, solution: best.solution, grade: best.grade.diff, used: best.grade.used, givens: best.grade.givens };
   }
 
   const DIFF_LETTERS = 'DFMHEX';
   const ALPH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  function makeCode(n, diff, rnd) {
+  function makeCode(n, diff, rnd, jig) {
     rnd = rnd || Math.random;
     let s = '';
     for (let i = 0; i < 6; i++) s += ALPH[Math.floor(rnd() * ALPH.length)];
-    return n + DIFF_LETTERS[diff] + '-' + s;
+    return n + (jig ? 'P' : '') + DIFF_LETTERS[diff] + '-' + s;
   }
   function parseCode(code) {
-    const m = /^(4|6|9)([DFMHEX])-([A-Z0-9]{3,16})$/.exec(String(code).trim().toUpperCase());
+    const m = /^(4|6|8|9|10|12|15|16)(P?)([DFMHEX])-([A-Z0-9]{3,16})$/.exec(String(code).trim().toUpperCase());
     if (!m) return null;
-    const n = +m[1], diff = DIFF_LETTERS.indexOf(m[2]);
-    if (diff > MAX_DIFF[n]) return null;
-    return { n, diff, code: m[0] };
+    const n = +m[1], diff = DIFF_LETTERS.indexOf(m[3]), jig = !!m[2];
+    if (diff > MAX_DIFF[n] || (jig && n === 4)) return null;
+    return { n, diff, jig, code: m[0] };
   }
 
   /* ---------- Coach ---------- */
@@ -761,7 +822,7 @@
     challenge, testIdea, chainText,
     geometry, generate, grade, solve, countSolutions, nextStep, candidates, exercise,
     parseCode, makeCode, rngFromSeed, digitsOf, bit, pop, cellName,
-    TECHS, TECH_ORDER, DIFFS, MAX_DIFF,
+    TECHS, TECH_ORDER, DIFFS, MAX_DIFF, SIZES, sizeOf,
   };
   root.SudokuEngine = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

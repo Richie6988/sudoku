@@ -319,6 +319,20 @@ button.card:active { transform: scale(.985); }
 .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .2); transition: transform .2s; }
 .switch.on { background: var(--accent); }
 .switch.on::after { transform: translateX(18px); }
+.seg.sizes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; margin-bottom: 6px; }
+.seg.sizes button { padding: 8px 0; font-size: 14px; }
+.seg.shapes { margin-top: 0; }
+.seg.shapes button { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; }
+.seg button:disabled { opacity: .35; }
+.shape-ic { width: 16px; height: 16px; border: 2px solid currentColor; border-radius: 3px; position: relative; flex: none; }
+.shape-ic.std { background: linear-gradient(currentColor, currentColor) 50% 0 / 2px 100% no-repeat, linear-gradient(currentColor, currentColor) 0 50% / 100% 2px no-repeat; }
+.shape-ic.jig { background: linear-gradient(currentColor, currentColor) 30% 0 / 2px 55% no-repeat, linear-gradient(currentColor, currentColor) 70% 100% / 2px 50% no-repeat, linear-gradient(currentColor, currentColor) 0 50% / 100% 2px no-repeat; }
+.board.big .cell .v { font-size: 56cqh; letter-spacing: -.06em; }
+.board.big .notes i { letter-spacing: -.08em; }
+.pad.two { gap: 5px; }
+.pad.two .key { aspect-ratio: 1.05; }
+.pad.two .key b { font-size: clamp(17px, 5.4vw, 24px); }
+.pad.two .key small { margin-top: 1px; }
 .set-row .seg { margin: 0; flex: none; }
 .set-row .seg button { padding: 6px 10px; font-size: 13px; }
 .row-btns { display: flex; gap: 8px; margin: 8px 0; }
