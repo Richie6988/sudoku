@@ -1,8 +1,8 @@
 /* Service worker : réseau d'abord (mises à jour immédiates), cache en secours (hors ligne). */
-const CACHE = 'sudoku-v1.2.0';
+const CACHE = 'sudoku-v1.3.0';
 const ASSETS = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
-  'js/engine.js', 'js/worker.js', 'js/lessons.js', 'js/app.js',
+  'js/engine.js', 'js/worker.js', 'js/lessons.js', 'js/ocr.js', 'js/app.js',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png',
 ];
 self.addEventListener('install', (e) => {

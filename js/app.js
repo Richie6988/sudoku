@@ -4,7 +4,7 @@
   const E = window.SudokuEngine;
   const DIFFS = E.DIFFS;
   const $ = (id) => document.getElementById(id);
-  const VERSION = '1.2.0';
+  const VERSION = '1.3.0';
 
   /* ================= Utilitaires ================= */
   function h(tag, attrs, html) {
@@ -229,6 +229,7 @@
     { id: 'night', em: '🌙', name: 'Oiseau de nuit', desc: 'Finir une grille entre minuit et 5 h', t: (g) => g && new Date().getHours() < 5 },
     { id: 'pure', em: '🧊', name: 'Logique pure', desc: '9×9 Difficile+ sans indice ni hypothèse', t: (g) => g && g.n === 9 && g.diff >= 3 && !g.hints && !g.hypoCount },
     { id: 'absurd', em: '🕵️', name: 'Sherlock', desc: 'Suivre une preuve par l\'absurde avec Gaspard', t: () => (S.counters.absurd || 0) >= 1 },
+    { id: 'paper', em: '📷', name: 'Du papier au pixel', desc: 'Résoudre une grille importée', t: (g) => g && g.imported },
     { id: 'pilot', em: '✈️', name: 'Pilote', desc: 'Découvrir un X-Wing', t: () => tech('xWing').seen + tech('xWing').ex > 0 },
     { id: 'student', em: '📘', name: 'Élève', desc: 'Réussir un exercice de l\'académie', t: () => E.TECH_ORDER.some((x) => tech(x).ex > 0) },
     { id: 'grad', em: '🎓', name: 'Diplômé', desc: 'Maîtriser 5 techniques', t: () => masteredCount() >= 5 },
@@ -333,14 +334,25 @@
   const ui = { sel: -1, notes: false, coach: null, paused: false, pop: -1, wave: null };
   let tickT = null;
 
-  async function newGame(opts) {
-    if (S.current && !S.current.finished) {
-      const filled = S.current.vals.some((v, i) => v && !S.current.puzzle[i]);
-      if (filled) {
-        const ok = await confirmBox('Nouvelle grille ?', 'La partie en cours sera abandonnée.', 'Abandonner', true);
-        if (!ok) return;
-      }
+  async function confirmAbandon() {
+    if (S.current && !S.current.finished && S.current.vals.some((v, i) => v && !S.current.puzzle[i])) {
+      return confirmBox('Nouvelle grille ?', 'La partie en cours sera abandonnée.', 'Abandonner', true);
     }
+    return true;
+  }
+  function startGame(p, opts) {
+    S.counters.played++;
+    S.current = {
+      code: p.code, n: p.n, diff: opts.diff, daily: opts.daily || null, imported: !!opts.imported,
+      puzzle: p.puzzle, solution: p.solution, vals: p.puzzle.slice(), notes: new Array(p.n * p.n).fill(0),
+      elapsed: 0, errors: 0, hints: 0, coachElims: [], undo: [], redo: [], finished: false, started: Date.now(),
+    };
+    save();
+    loadGame(S.current);
+    if (current === 'game') onShow.game(); else show('game');
+  }
+  async function newGame(opts) {
+    if (!(await confirmAbandon())) return;
     const btn = $('playBtn');
     btn.disabled = true; btn.textContent = 'Génération…';
     let p;
@@ -348,15 +360,7 @@
     catch (e) { toast('Erreur de génération'); btn.disabled = false; btn.textContent = 'Jouer'; return; }
     btn.disabled = false; btn.textContent = 'Jouer';
     S.last = { n: opts.n, diff: opts.diff };
-    S.counters.played++;
-    S.current = {
-      code: p.code, n: p.n, diff: opts.diff, daily: opts.daily || null,
-      puzzle: p.puzzle, solution: p.solution, vals: p.puzzle.slice(), notes: new Array(p.n * p.n).fill(0),
-      elapsed: 0, errors: 0, hints: 0, coachElims: [], undo: [], redo: [], finished: false, started: Date.now(),
-    };
-    save();
-    loadGame(S.current);
-    if (current === 'game') onShow.game(); else show('game');
+    startGame(p, opts);
   }
   function loadGame(g) {
     game = g;
@@ -370,7 +374,7 @@
   }
   onShow.game = function () {
     if (!game) return;
-    $('gameTitle').textContent = (game.daily ? 'Défi · ' : '') + DIFFS[game.diff];
+    $('gameTitle').textContent = (game.daily ? 'Défi · ' : game.imported ? 'Papier · ' : '') + DIFFS[game.diff];
     $('gameSub').textContent = game.n + '×' + game.n + ' · ' + game.code;
     $('timerBtn').classList.toggle('notime', !S.settings.timer);
     buildPad();
@@ -424,6 +428,7 @@
       if (v && m.hyp && m.hyp.has(c)) cls.push('hyp');
       if (hl.chain && hl.chain.has(c)) cls.push('chain');
       if (m.errs && m.errs.has(c)) cls.push('err');
+      if (m.flag && m.flag.has(c)) cls.push('flag');
       if (hl.active) {
         if (hl.tgt && hl.tgt.has(c)) cls.push('tgt');
         else if (hl.rm && hl.rm.has(c)) cls.push('tgt-rm');
@@ -1299,6 +1304,103 @@
   $('hypoOk').addEventListener('click', validateHypo);
   $('hypoNo').addEventListener('click', () => abandonHypo(false));
   $('hypoJudge').addEventListener('click', () => { closeCoach(true); judgeHypo(); });
+
+  /* ================= Import d'une grille papier ================= */
+  const scan = { digits: new Array(81).fill(0), unsure: new Set(), sel: -1, photo: null, active: false, showPhoto: false };
+  function scanShowPick(err) {
+    scan.active = false;
+    $('scanPick').classList.remove('hidden');
+    $('scanReview').classList.add('hidden');
+    $('scanErr').classList.toggle('hidden', !err);
+    $('scanErr').textContent = err || '';
+  }
+  onShow.scan = function () { if (!scan.active) scanShowPick(); else renderScan(); };
+  function scanConflicts() {
+    const g = E.geometry(9), bad = new Set();
+    for (let c = 0; c < 81; c++) if (scan.digits[c]) for (const p of g.peers[c]) if (scan.digits[p] === scan.digits[c]) bad.add(c);
+    return bad;
+  }
+  function renderScan() {
+    const errs = scanConflicts();
+    renderBoard($('scanBoard'), {
+      n: 9, vals: scan.digits, given: scan.digits.map(() => true), notes: new Array(81).fill(0), sel: scan.sel, highlight: false, errs, flag: scan.unsure,
+    });
+    $('scanWrap').classList.toggle('photo', scan.showPhoto && !!scan.photo);
+    $('scanPhotoToggle').classList.toggle('hidden', !scan.photo);
+    $('scanPhotoToggle').textContent = scan.showPhoto ? 'Masquer la photo' : 'Comparer à la photo';
+    const count = scan.digits.filter((v) => v).length;
+    let msg, ok = false;
+    if (errs.size) msg = '⚠️ Chiffres en conflit (en rouge) : corrige-les.';
+    else if (count < 17) msg = count + ' chiffres. Il en faut au moins 17 pour une solution unique.';
+    else {
+      const n = E.countSolutions(scan.digits, 9, 2);
+      if (n === 0) msg = '⚠️ Aucune solution : un chiffre est sans doute mal lu.';
+      else if (n > 1) msg = '⚠️ Plusieurs solutions : il manque probablement un chiffre.';
+      else { ok = true; msg = '✓ Grille valide, solution unique.' + (scan.unsure.size ? ' Vérifie les cases en orange.' : ''); }
+    }
+    $('scanStatus').textContent = msg;
+    $('scanStatus').className = 'scan-status' + (ok ? ' ok' : '');
+    $('scanPlay').disabled = !ok;
+  }
+  function scanOpenReview(digits, unsure, photo) {
+    scan.digits = digits; scan.unsure = new Set(unsure || []); scan.photo = photo || null; scan.sel = -1; scan.active = true; scan.showPhoto = false;
+    $('scanImg').src = photo || '';
+    $('scanPick').classList.add('hidden');
+    $('scanReview').classList.remove('hidden');
+    const pad = $('scanPad');
+    if (!pad.children.length) {
+      pad.style.setProperty('--cols', 10);
+      for (let d = 1; d <= 9; d++) pad.appendChild(h('button', { class: 'key', 'data-d': d }, '<b>' + d + '</b>'));
+      pad.appendChild(h('button', { class: 'key', 'data-d': 0 }, '<b>⌫</b>'));
+    }
+    renderScan();
+  }
+  async function scanRead(file) {
+    if (!file) return;
+    $('scanPick').classList.add('hidden');
+    $('scanReview').classList.remove('hidden');
+    $('scanStatus').textContent = 'Lecture de la grille…';
+    $('scanBoard').innerHTML = '';
+    try {
+      const r = await new Promise((res, rej) => setTimeout(() => window.SudokuOCR.read(file).then(res, rej), 30));
+      scanOpenReview(r.digits, r.unsure, r.preview);
+      toast(r.digits.filter((v) => v).length + ' chiffres lus');
+    } catch (e) {
+      scanShowPick('Je n\'ai pas trouvé de grille sur cette photo. Cadre-la en entier, à plat et bien éclairée, puis réessaie.');
+    }
+  }
+  $('scanBtn').addEventListener('click', () => { scan.active = false; show('scan'); });
+  $('scanCam').addEventListener('click', () => $('scanCamIn').click());
+  $('scanFile').addEventListener('click', () => $('scanFileIn').click());
+  ['scanCamIn', 'scanFileIn'].forEach((id) => $(id).addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; scanRead(f); }));
+  $('scanManual').addEventListener('click', () => scanOpenReview(new Array(81).fill(0), [], null));
+  $('scanRetake').addEventListener('click', () => scanShowPick());
+  $('scanPhotoToggle').addEventListener('click', () => { scan.showPhoto = !scan.showPhoto; renderScan(); });
+  $('scanBoard').addEventListener('click', (e) => {
+    const cell = e.target.closest('.cell');
+    if (!cell) return;
+    scan.sel = +cell.dataset.c; renderScan();
+  });
+  $('scanPad').addEventListener('click', (e) => {
+    const k = e.target.closest('.key');
+    if (!k) return;
+    if (scan.sel < 0) { toast('Touche d\'abord une case'); return; }
+    scan.digits[scan.sel] = +k.dataset.d;
+    scan.unsure.delete(scan.sel);
+    if (scan.sel < 80 && +k.dataset.d) scan.sel++;
+    fx.tap(); renderScan();
+  });
+  $('scanPlay').addEventListener('click', async () => {
+    if (!(await confirmAbandon())) return;
+    const puzzle = scan.digits.slice();
+    const solution = E.solve(puzzle, 9);
+    if (!solution) return;
+    const diff = E.grade(9, puzzle).diff;
+    const code = 'PAPIER-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+    scan.active = false;
+    startGame({ code, n: 9, puzzle, solution }, { diff, imported: true });
+    setTimeout(() => quip('sly', 'Une grille papier ? Voyons si elle me résiste… Niveau ' + DIFFS[diff].toLowerCase() + ', d\'après moi.', 4500), 700);
+  });
 
   /* ================= Académie ================= */
   let lessonState = null;

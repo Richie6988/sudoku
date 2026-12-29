@@ -42,6 +42,7 @@
       <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
       <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 22c4 0 7-2.7 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-2 2-5 5-5 8 0 4.3 3 7 7 7z"/></symbol>
       <symbol id="i-branch" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11c0 4-6 3-11.3 6.6"/></symbol>
+      <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 011 1v10a1 1 0 01-1 1H4a1 1 0 01-1-1V9a1 1 0 011-1z"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
       <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></symbol>
       <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
       <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></symbol>
@@ -85,6 +86,7 @@
         </div>
         <div class="diff-list" id="diffList"></div>
         <button class="btn primary block" id="playBtn">Jouer</button>
+        <button class="btn block scan-btn" id="scanBtn"><svg class="ic"><use href="#i-camera"/></svg>Importer une grille papier</button>
         <button class="link" id="codeBtn">Saisir un code de grille</button>
       </div>
 
@@ -155,6 +157,38 @@
         </div>
         <div class="g-bubble" id="gText"></div>
         <div class="g-choices" id="gChoices"></div>
+      </div>
+    </section>
+
+    <!-- IMPORT -->
+    <section class="screen" data-screen="scan">
+      <header class="bar">
+        <button class="icon-btn" data-back aria-label="Retour"><svg class="ic"><use href="#i-back"/></svg></button>
+        <div class="bar-title"><strong>Importer une grille</strong><span class="muted">Photo ou saisie</span></div>
+        <span class="icon-btn ghost"></span>
+      </header>
+      <div class="card scan-pick" id="scanPick">
+        <div class="scan-illu"><svg class="ic"><use href="#i-camera"/></svg></div>
+        <p>Pose la grille à plat, bien éclairée, et cadre-la en entier. La lecture se fait sur ton téléphone : rien n'est envoyé.</p>
+        <p class="scan-err hidden" id="scanErr"></p>
+        <button class="btn primary block" id="scanCam"><svg class="ic"><use href="#i-camera"/></svg>Prendre une photo</button>
+        <button class="btn block" id="scanFile">Choisir une image</button>
+        <button class="link" id="scanManual">Saisir la grille à la main</button>
+        <input type="file" id="scanCamIn" accept="image/*" capture="environment" hidden>
+        <input type="file" id="scanFileIn" accept="image/*" hidden>
+      </div>
+      <div class="hidden" id="scanReview">
+        <p class="scan-status" id="scanStatus"></p>
+        <div class="board-wrap scan-wrap" id="scanWrap">
+          <img id="scanImg" class="scan-photo" alt="">
+          <div class="board" id="scanBoard"></div>
+        </div>
+        <div class="scan-tools">
+          <button class="btn" id="scanPhotoToggle">Comparer à la photo</button>
+          <button class="btn" id="scanRetake">Reprendre</button>
+        </div>
+        <div class="pad" id="scanPad"></div>
+        <button class="btn primary block" id="scanPlay">Jouer cette grille</button>
       </div>
     </section>
 
@@ -249,6 +283,7 @@
 
   <script src="js/engine.js"></script>
   <script src="js/lessons.js"></script>
+  <script src="js/ocr.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
