@@ -4,7 +4,7 @@
   const E = window.SudokuEngine;
   const DIFFS = E.DIFFS;
   const $ = (id) => document.getElementById(id);
-  const VERSION = '1.3.0';
+  const VERSION = '1.3.1';
 
   /* ================= Utilitaires ================= */
   function h(tag, attrs, html) {
@@ -616,7 +616,7 @@
   function fillNotes() {
     if (!game || game.finished) return;
     const hc = hypoCells();
-    const cands = E.candidates(game.n, game.vals.map((v, c) => (v === game.solution[c] || game.puzzle[c] || hc.has(c) ? v : 0)), game.coachElims);
+    const cands = E.candidates(game.n, game.vals.map((v, c) => (v === game.solution[c] || game.puzzle[c] || hc.has(c) ? v : 0)), known());
     const before = [];
     for (let c = 0; c < cands.length; c++) if (!game.vals[c]) { before.push(snapshot(c)); game.notes[c] = cands[c]; }
     commit(before); renderGame(); save();
@@ -932,6 +932,38 @@
   function hint() { game.hints++; updateMeta(); }
   function digitChoices(ds, onPick) { return ds.map((d) => ({ label: String(d), fn: () => onPick(d) })); }
 
+  /* Ce que le joueur sait déjà : éliminations validées avec Gaspard + celles de ses notes,
+     tant que ces notes gardent le bon chiffre (sinon elles sont signalées, pas utilisées). */
+  function noteOk(c) { return !(game.notes[c] && !(game.notes[c] & (1 << (game.solution[c] - 1)))); }
+  function known() {
+    const out = game.coachElims.slice();
+    for (let c = 0; c < game.vals.length; c++) {
+      const m = game.notes[c];
+      if (game.vals[c] || !m || !noteOk(c)) continue;
+      for (let d = 1; d <= game.n; d++) if (!(m & (1 << (d - 1)))) out.push([c, d]);
+    }
+    return out;
+  }
+  function noteErrors() {
+    const out = [];
+    for (let c = 0; c < game.vals.length; c++) if (!game.vals[c] && !noteOk(c)) out.push(c);
+    return out;
+  }
+  function noteTalk(after) {
+    const bad = noteErrors();
+    say('sad', 'Attention : tes notes en ' + bad.map(cname).join(', ') + ' ont rayé le bon chiffre. Je ne peux pas m\'appuyer dessus.', [
+      { label: 'Recalcule ces notes', primary: true, fn: () => {
+        hint();
+        const before = bad.map(snapshot);
+        bad.forEach((c) => { game.notes[c] = 0; });
+        const cands = E.candidates(game.n, baseVals(), known());
+        bad.forEach((c) => { game.notes[c] = cands[c]; });
+        commit(before); save(); after();
+      } },
+      { label: 'Je corrige moi-même', ghost: true, fn: () => closeCoach() },
+    ], { hl: { active: true, zone: new Set(), rm: new Set(bad) } });
+  }
+
   /* Valeurs « sûres » : entrées correctes hors hypothèse. */
   function baseVals() {
     const src = game.hypo ? game.hypo.vals : game.vals;
@@ -994,10 +1026,11 @@
   /* --- Mode « Guide-moi » --- */
   function guide() {
     if (realErrors().length) { errorTalk(guide); return; }
+    if (noteErrors().length) { noteTalk(guide); return; }
     const vals = baseVals();
-    const step = E.nextStep(game.n, vals, game.coachElims);
+    const step = E.nextStep(game.n, vals, known());
     if (!step) {
-      const cands = E.candidates(game.n, vals, game.coachElims);
+      const cands = E.candidates(game.n, vals, known());
       let best = -1;
       for (let c = 0; c < cands.length; c++) if (!vals[c] && (best < 0 || E.pop(cands[c]) < E.pop(cands[best]))) best = c;
       say('sad', 'Même moi, je sèche sur celle-là. Je te souffle la case ' + cname(best) + ' ?', [
@@ -1015,12 +1048,12 @@
       { label: 'Je vois, je joue !', primary: true, fn: () => { closeCoach(); quip('happy', 'Vas-y, je te regarde 👀'); } },
       { label: 'Un indice de plus', fn: () => guide2(ctx) },
       { label: 'Montre-moi', ghost: true, fn: () => guide3(ctx) },
-    ], { hl: stepHighlight(step, 1, game.n, vals, game.coachElims) });
+    ], { hl: stepHighlight(step, 1, game.n, vals, known()) });
   }
   function guide2(ctx) {
     hint();
     const s = ctx.step;
-    const hl = stepHighlight(s, 2, game.n, ctx.vals, game.coachElims);
+    const hl = stepHighlight(s, 2, game.n, ctx.vals, known());
     const more = { label: 'Montre-moi', ghost: true, fn: () => guide3(ctx) };
     if (s.tech === 'contradiction') {
       say('think', 'Ici, il faut raisonner par l\'absurde. ' + s.hint2, [
@@ -1052,7 +1085,7 @@
   }
   function askPlaceDigit(ctx) {
     const s = ctx.step, c = s.place[0];
-    const cands = E.candidates(game.n, ctx.vals, game.coachElims)[c];
+    const cands = E.candidates(game.n, ctx.vals, known())[c];
     say('happy', 'Exact, c\'est bien ' + cname(c) + ' ! Et quel chiffre va là ?', digitChoices(E.digitsOf(cands), (d) => {
       if (d === s.place[1]) {
         closeCoach(true); ui.sel = c; placeValue(c, d, false);
@@ -1071,7 +1104,7 @@
     say(earned ? 'happy' : 'neutral', s.name + ' ! ' + s.text, [
       { label: s.place ? 'Placer le ' + s.place[1] : 'Éliminer', primary: true, fn: () => { applyStepToGame(s); afterStep(); } },
       { label: 'Je le fais moi-même', ghost: true, fn: () => closeCoach() },
-    ], { hl: stepHighlight(s, 3, game.n, ctx.vals, game.coachElims) });
+    ], { hl: stepHighlight(s, 3, game.n, ctx.vals, known()) });
   }
   function praise() { buzz(10); }
   function afterStep(msg) {
@@ -1153,7 +1186,7 @@
   function judgeIdea(c, d) {
     think(pickOne(['Hmm… laisse-moi réfléchir', 'Je consulte les astres', 'Je calcule toutes les possibilités']) + '…', () => {
       hint();
-      const r = E.testIdea(game.n, game.vals, game.coachElims, c, d);
+      const r = E.testIdea(game.n, game.vals, known(), c, d);
       const hlCell = { active: true, zone: boxOfCell(c), tgt: new Set([c]), ghost: [c, d] };
       if (r.verdict === 'clash') {
         say('laugh', 'Ha ha ! Impossible : ' + r.text + '. Tu me fais marcher ?', [
@@ -1232,7 +1265,7 @@
   function judgeHypo() {
     think('Voyons où mène ton hypothèse…', () => {
       hint();
-      const r = E.challenge(game.n, game.vals, game.coachElims);
+      const r = E.challenge(game.n, game.vals, known());
       const a = game.hypo && game.hypo.anchor;
       const back = { label: a ? 'Revenir et rayer le ' + a[1] : 'Abandonner l\'hypothèse', primary: true, fn: () => abandonHypo(true) };
       if (r.now) {
@@ -1263,7 +1296,7 @@
   /* Contradiction visible dès qu'elle apparaît pendant une hypothèse. */
   function watchHypo() {
     if (!game.hypo) return;
-    const r = E.challenge(game.n, game.vals, game.coachElims);
+    const r = E.challenge(game.n, game.vals, known());
     if (!r.now) return;
     const a = game.hypo.anchor;
     fx.err();
