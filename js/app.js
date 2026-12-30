@@ -4,7 +4,7 @@
   const E = window.SudokuEngine;
   const DIFFS = E.DIFFS;
   const $ = (id) => document.getElementById(id);
-  const VERSION = '1.6.0';
+  const VERSION = '1.6.1';
 
   /* ================= Utilitaires ================= */
   function h(tag, attrs, html) {
@@ -143,6 +143,9 @@
   });
 
   /* ================= Fenêtres ================= */
+  /* Points d'extension pour la version publique (Senseidoku) : sans effet ici. */
+  function HOOK(name, ...args) { const f = window.AppHooks && window.AppHooks[name]; return f ? f(...args) : undefined; }
+  function gate(kind, go) { Promise.resolve(HOOK('gate', kind)).then((ok) => { if (ok !== false) go(); }, go); }
   function openModal(html, onBind) {
     $('modalCard').innerHTML = html;
     $('modal').classList.remove('hidden');
@@ -802,15 +805,15 @@
       $('modal').dataset.locked = '1';
       openModal(
         '<div class="win-hero"><span class="eyebrow">Grille résolue' + (record ? ' · nouveau record' : '') + '</span>' +
-        '<div class="big">+' + xp + ' XP</div><span class="muted">' + DIFFS[g.diff] + ' ' + g.n + '×' + g.n + ' en ' + fmtTime(secs) + '</span></div>' +
+        '<div class="big">+' + xp + ' XP</div><span class="muted">' + DIFFS[g.diff] + ' ' + fmtName(g) + ' en ' + fmtTime(secs) + '</span></div>' +
         (after > before ? '<div class="levelup">Niveau ' + after + ' atteint · ' + rankOf(after) + '</div>' : '') +
         '<ul class="win-lines">' + lines.map((l) => '<li><span>' + l[0] + '</span><b>' + l[1] + '</b></li>').join('') +
         '<li><span>Erreurs</span><b>' + g.errors + '</b></li><li><span>Série</span><b>' + p.streak + ' j</b></li></ul>' +
         (badges.length ? '<div class="win-badges">' + badges.map((b) => '<span>' + b.em + ' ' + b.name + '</span>').join('') + '</div>' : '') +
         '<div class="btns"><button class="btn" id="winHome">Accueil</button><button class="btn primary" id="winNext">Nouvelle grille</button></div>',
         (card) => {
-          card.querySelector('#winHome').onclick = () => { delete $('modal').dataset.locked; closeModal(); game = null; show('home'); };
-          card.querySelector('#winNext').onclick = () => { delete $('modal').dataset.locked; closeModal(); newGame({ n: g.n, diff: g.diff }); };
+          card.querySelector('#winHome').onclick = () => { delete $('modal').dataset.locked; closeModal(); game = null; show('home'); HOOK('afterWin', g); };
+          card.querySelector('#winNext').onclick = () => { delete $('modal').dataset.locked; closeModal(); HOOK('afterWin', g); newGame({ n: g.n, diff: g.diff, jig: !!g.reg }); };
         });
     }, 650);
   }
@@ -1131,14 +1134,14 @@
     say('sly', intro + ' ' + step.hint1, [
       { label: 'Je vois, je joue !', primary: true, fn: () => { closeCoach(); quip('happy', 'Vas-y, je te regarde 👀'); } },
       { label: 'Un indice de plus', fn: () => guide2(ctx) },
-      { label: 'Montre-moi', ghost: true, fn: () => guide3(ctx) },
+      { label: 'Montre-moi', ghost: true, fn: () => gate('reveal', () => guide3(ctx)) },
     ], { hl: stepHighlight(step, 1, lay(), vals, known()) });
   }
   function guide2(ctx) {
     hint();
     const s = ctx.step;
     const hl = stepHighlight(s, 2, lay(), ctx.vals, known());
-    const more = { label: 'Montre-moi', ghost: true, fn: () => guide3(ctx) };
+    const more = { label: 'Montre-moi', ghost: true, fn: () => gate('reveal', () => guide3(ctx)) };
     if (s.tech === 'contradiction') {
       say('think', 'Ici, il faut raisonner par l\'absurde. ' + s.hint2, [
         { label: 'On déroule ensemble', primary: true, fn: () => walkStep(s) },
@@ -1730,6 +1733,12 @@
       }
       box.appendChild(row);
     });
+    (HOOK('settingsRows') || []).forEach((r) => {
+      const row = h('div', { class: 'set-row' }, '<label>' + r.label + (r.sub ? '<small>' + r.sub + '</small>' : '') + '</label>');
+      const b = h('button', { class: 'btn small-btn' }, r.btn);
+      b.addEventListener('click', r.fn);
+      row.appendChild(b); box.appendChild(row);
+    });
     $('version').textContent = 'Version ' + VERSION + ' · données stockées sur cet appareil';
   };
   $('exportBtn').addEventListener('click', () => {
@@ -1767,7 +1776,19 @@
   if (start === 'game' && game) show('game');
   else if (['academy', 'stats', 'settings'].indexOf(start) >= 0) show(start);
 
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  /* API minimale pour la coque native (bouton retour Android) et la version publique. */
+  window.AppAPI = {
+    back() {
+      if (!$('modal').classList.contains('hidden')) { if (!$('modal').dataset.locked) closeModal(); return true; }
+      if (coach.open) { closeCoach(); return true; }
+      if (current !== 'home') { history.back(); return true; }
+      return false;
+    },
+    say: (...a) => say(...a), closeCoach: () => closeCoach(), toast: (...a) => toast(...a), confirm: (...a) => confirmBox(...a),
+    version: VERSION,
+  };
+  const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  if (!NATIVE && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
     window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
   }
   window.addEventListener('pagehide', () => save(true));

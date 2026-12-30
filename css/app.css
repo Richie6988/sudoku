@@ -342,6 +342,7 @@ button.card:active { transform: scale(.985); }
 .pad.two .key b { font-size: clamp(17px, 5.4vw, 24px); }
 .pad.two .key small { margin-top: 1px; }
 .set-row .seg { margin: 0; flex: none; }
+.set-row .small-btn { flex: none; padding: 8px 12px; font-size: 13px; }
 .set-row .seg button { padding: 6px 10px; font-size: 13px; }
 .row-btns { display: flex; gap: 8px; margin: 8px 0; }
 .row-btns .btn { flex: 1; }
