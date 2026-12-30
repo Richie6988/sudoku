@@ -115,7 +115,7 @@ window.LESSONS = [
     body: [
       'Quand aucune technique ne marche, choisis une case avec deux ou trois candidats et suppose l\'un d\'eux. Déroule les coups forcés (singletons) qui en découlent.',
       'Si tu arrives à une impossibilité (une case sans candidat, un chiffre sans place dans une zone, un doublon), la supposition était fausse : tu peux rayer ce candidat.',
-      'Dans le jeu, le bouton Hypothèse te permet de tester un pari en couleur, puis de revenir en arrière. Gaspard peut aussi juger ton pari.',
+      'Dans le jeu, le bouton Hypothèse te permet de tester un pari en couleur, puis de revenir en arrière. Sensei peut aussi juger ton pari.',
     ],
     tip: 'Choisis les cases à deux candidats : si l\'un mène à l\'absurde, l\'autre est forcément le bon.',
   },

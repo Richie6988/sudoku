@@ -388,11 +388,14 @@ button.card:active { transform: scale(.985); }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
-/* ===== Gaspard ===== */
+/* ===== Sensei ===== */
 .g-svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .g-body { fill: var(--accent); }
 .g-ant { stroke: var(--accent); stroke-width: 2.4; stroke-linecap: round; }
 .g-tip { fill: var(--hyp); }
+.s-band { fill: #d8453c; }
+.g-brow { fill: none; stroke: #f4f1ea; stroke-width: 3.2; stroke-linecap: round; }
+.s-beard { fill: #f4f1ea; }
 .g-line { fill: none; stroke: #15161a; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .g-line.thin { stroke-width: 2.4; }
 .g-dot { fill: var(--muted); }

@@ -4,7 +4,7 @@
   const E = window.SudokuEngine;
   const DIFFS = E.DIFFS;
   const $ = (id) => document.getElementById(id);
-  const VERSION = '1.5.2';
+  const VERSION = '1.6.0';
 
   /* ================= Utilitaires ================= */
   function h(tag, attrs, html) {
@@ -230,7 +230,7 @@
     { id: 'sizes', em: '🧩', name: 'Touche-à-tout', desc: 'Terminer un 4×4, un 6×6 et un 9×9', t: () => [4, 6, 9].every((n) => S.history.some((x) => x.n === n)) },
     { id: 'night', em: '🌙', name: 'Oiseau de nuit', desc: 'Finir une grille entre minuit et 5 h', t: (g) => g && new Date().getHours() < 5 },
     { id: 'pure', em: '🧊', name: 'Logique pure', desc: '9×9 Difficile+ sans indice ni hypothèse', t: (g) => g && g.n === 9 && g.diff >= 3 && !g.hints && !g.hypoCount },
-    { id: 'absurd', em: '🕵️', name: 'Sherlock', desc: 'Suivre une preuve par l\'absurde avec Gaspard', t: () => (S.counters.absurd || 0) >= 1 },
+    { id: 'absurd', em: '🕵️', name: 'Sherlock', desc: 'Suivre une preuve par l\'absurde avec Sensei', t: () => (S.counters.absurd || 0) >= 1 },
     { id: 'paper', em: '📷', name: 'Du papier au pixel', desc: 'Résoudre une grille importée', t: (g) => g && g.imported },
     { id: 'pilot', em: '✈️', name: 'Pilote', desc: 'Découvrir un X-Wing', t: () => tech('xWing').seen + tech('xWing').ex > 0 },
     { id: 'student', em: '📘', name: 'Élève', desc: 'Réussir un exercice de l\'académie', t: () => E.TECH_ORDER.some((x) => tech(x).ex > 0) },
@@ -441,7 +441,7 @@
     gameZoom.reset();
     setPaused(false);
     renderGame();
-    if (!game.elapsed && Math.random() < 0.5) setTimeout(() => quip('neutral', pickOne(['Bonne chance ! Je suis dans le coin.', 'Que la logique soit avec toi.', 'Appelle-moi si besoin. Gaspard.'])), 600);
+    if (!game.elapsed && Math.random() < 0.5) setTimeout(() => quip('neutral', pickOne(['Bonne chance ! Je suis dans le coin.', 'Que la logique soit avec toi.', 'Appelle-moi si besoin. Sensei.'])), 600);
   };
 
   /* --- Chronomètre --- */
@@ -908,7 +908,7 @@
   const gameZoom = makeZoomable($('board').parentElement, $('board'));
   const exZoom = makeZoomable($('exBoard').parentElement, $('exBoard'));
 
-  /* ================= Gaspard, le génie des grilles ================= */
+  /* ================= Sensei, le maître des grilles ================= */
   function unitCells(units) { const s = new Set(); (units || []).forEach((u) => u.cells.forEach((c) => s.add(c))); return s; }
   function stepHighlight(step, level, n, vals, elims) {
     const g = E.geometry(n);
@@ -944,15 +944,22 @@
       sly: '<path d="M24 45 Q34 49 41 41" class="g-line"/>',
       sad: '<path d="M25 48 Q32 42 39 48" class="g-line"/>',
     };
-    const brows = mood === 'sad' ? '<path d="M15 20 L27 22 M49 20 L37 22" class="g-line thin"/>'
-      : mood === 'sly' ? '<path d="M36 19 L48 22" class="g-line thin"/>'
-      : mood === 'wow' ? '<path d="M15 17 L27 16 M37 16 L49 17" class="g-line thin"/>' : '';
-    const extra = mood === 'think' ? '<circle cx="56" cy="10" r="2.2" class="g-dot"/><circle cx="61" cy="4" r="1.6" class="g-dot"/>' : '';
-    return '<svg viewBox="0 0 64 64" class="g-svg ' + mood + '"><line x1="32" y1="9" x2="32" y2="3" class="g-ant"/><circle cx="32" cy="3" r="2.6" class="g-tip"/>' +
-      '<rect x="5" y="9" width="54" height="50" rx="17" class="g-body"/>' + brows + eye(22) + eye(42) + (mouths[mood] || mouths.neutral) + extra + '</svg>';
+    // Sensei : bandeau noué, sourcils et barbiche blancs
+    const brows = mood === 'sad' ? '<path d="M15 21 L27 24 M49 21 L37 24" class="g-brow"/>'
+      : mood === 'sly' ? '<path d="M15 23 Q21 21 27 23 M36 20 L48 23" class="g-brow"/>'
+      : mood === 'wow' ? '<path d="M15 19 Q21 15 27 19 M37 19 Q43 15 49 19" class="g-brow"/>'
+      : '<path d="M15 22 Q21 19 27 22 M37 22 Q43 19 49 22" class="g-brow"/>';
+    const extra = mood === 'think' ? '<circle cx="56" cy="5" r="2.2" class="g-dot"/><circle cx="61" cy="0" r="1.6" class="g-dot"/>' : '';
+    return '<svg viewBox="0 0 64 64" class="g-svg ' + mood + '">' +
+      '<rect x="5" y="9" width="54" height="50" rx="17" class="g-body"/>' +
+      '<path d="M7.2 12.5 Q32 9.5 56.8 12.5 L58.6 18.5 Q32 15.5 5.4 18.5 Z" class="s-band"/>' +
+      '<path d="M55 14 L63 9.5 L61.5 16.5 Z M55 16 L62.5 22.5 L56.5 21.5 Z" class="s-band"/><circle cx="55.5" cy="15.2" r="2.4" class="s-band"/>' +
+      brows + eye(22) + eye(42) + (mouths[mood] || mouths.neutral) +
+      '<path d="M27.5 52.5 Q32 63 36.5 52.5 Q32 55 27.5 52.5 Z" class="s-beard"/>' + extra + '</svg>';
   }
-  const MOOD_LABEL = { neutral: 'génie des grilles', happy: 'ravi', laugh: 'hilare', think: 'réfléchit…', wow: 'stupéfait', sly: 'malicieux', sad: 'perplexe' };
+  const MOOD_LABEL = { neutral: 'maître des grilles', happy: 'ravi', laugh: 'hilare', think: 'réfléchit…', wow: 'stupéfait', sly: 'malicieux', sad: 'perplexe' };
   const pickOne = (a) => a[Math.floor(Math.random() * a.length)];
+  $('hintFace').innerHTML = faceSVG('neutral');
 
   /* --- Dialogue --- */
   const coach = { open: false, hl: null, await: null, typing: null };
@@ -1005,7 +1012,7 @@
   function hint() { game.hints++; updateMeta(); }
   function digitChoices(ds, onPick) { return ds.map((d) => ({ label: String(d), fn: () => onPick(d) })); }
 
-  /* Ce que le joueur sait déjà : éliminations validées avec Gaspard + celles de ses notes,
+  /* Ce que le joueur sait déjà : éliminations validées avec Sensei + celles de ses notes,
      tant que ces notes gardent le bon chiffre (sinon elles sont signalées, pas utilisées). */
   function noteOk(c) { return !(game.notes[c] && !(game.notes[c] & (1 << (game.solution[c] - 1)))); }
   function known() {
@@ -1059,7 +1066,8 @@
     }
     const filled = game.vals.filter((v) => v).length / game.vals.length;
     const greet = pickOne([
-      'Gaspard, génie des grilles. Je lis dans les sudokus comme dans un livre ouvert. Que veux-tu ?',
+      'Sensei, maître des grilles. Je lis dans les sudokus comme dans un livre ouvert. Que veux-tu ?',
+      'Le disciple revient… Que cherches-tu aujourd\'hui ?',
       'Tiens, tiens… tu m\'appelles déjà ? Dis-moi tout.',
       'Pense à une case… Non, attends. Dis-moi plutôt ce que tu veux.',
       filled > 0.7 ? 'On approche du but ! Un dernier coup de pouce ?' : 'La grille résiste ? Elle ne me résistera pas longtemps.',
@@ -1243,7 +1251,7 @@
     });
   }
 
-  /* --- « J'ai une idée » : Gaspard devine si tu as raison --- */
+  /* --- « J'ai une idée » : Sensei devine si tu as raison --- */
   function askIdea() {
     const s = ui.sel;
     if (s >= 0 && !game.vals[s]) { askIdeaDigit(s); return; }
@@ -1284,7 +1292,7 @@
       } else {
         say('think', 'Ni vrai ni faux avec de simples déductions… C\'est un pari ! Je ne peux rien prouver pour l\'instant.', [
           { label: 'Je la joue en hypothèse', primary: true, fn: () => { closeCoach(true); startHypo(); ui.sel = c; placeValue(c, d, true); } },
-          { label: 'Ton intuition, Gaspard ?', fn: () => {
+          { label: 'Ton intuition, Sensei ?', fn: () => {
             hint();
             if (game.solution[c] === d) say('sly', 'Mon petit doigt me dit… fonce. Mais je ne t\'ai rien dit. 🤫', [BYE], { hl: hlCell });
             else say('sad', 'Mon petit doigt me dit… méfie-toi de celle-là.', [{ label: 'Une autre idée', fn: askIdea }, BYE], { hl: hlCell });
@@ -1700,7 +1708,7 @@
     { k: 'timer', label: 'Chronomètre visible' },
     { k: 'haptics', label: 'Vibrations' },
     { k: 'sound', label: 'Sons' },
-    { k: 'chatty', label: 'Gaspard bavard', sub: 'Petites réactions du coach pendant la partie' },
+    { k: 'chatty', label: 'Sensei bavard', sub: 'Petites réactions du coach pendant la partie' },
   ];
   onShow.settings = function () {
     const box = $('settingsList');
