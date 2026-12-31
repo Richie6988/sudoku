@@ -410,12 +410,15 @@
     };
   }
   function startGame(p, opts) {
-    S.counters.played++;
-    shelve();
-    S.current = makeGame(p, opts);
-    save();
-    loadGame(S.current);
-    if (current === 'game') onShow.game(); else show('game');
+    // point d'extension « newGrid » : Senseidoku peut placer une pub avant la grille (jamais pendant)
+    gate('newGrid', () => {
+      S.counters.played++;
+      shelve();
+      S.current = makeGame(p, opts);
+      save();
+      loadGame(S.current);
+      if (current === 'game') onShow.game(); else show('game');
+    });
   }
   async function newGame(opts) {
     if (!(await confirmAbandon())) return;
