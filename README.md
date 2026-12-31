@@ -23,6 +23,12 @@ sw.js                 cache hors ligne
 manifest.webmanifest  installation Android
 ```
 
+## Langues
+Français (langue source), anglais, espagnol, allemand, italien, portugais (Brésil). La langue suit celle du téléphone, ou se choisit dans Réglages.
+- Les textes français du code servent de clés : `t('Texte')`, `tp(n, 'singulier', 'pluriel')`.
+- Les traductions s'écrivent dans `i18n/*.txt` (une ligne `> texte français`, puis une ligne par langue).
+- `node scripts/i18n-build.mjs` génère `js/locales/*.js` ; `node scripts/i18n-check.mjs --list` liste ce qui manque.
+
 ## Lancer en local
 ```bash
 python3 -m http.server 8080

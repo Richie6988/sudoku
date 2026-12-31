@@ -1,0 +1,421 @@
+# Académie : leçons (js/lessons.js)
+
+> Les bases
+en The basics
+es Lo básico
+de Die Grundlagen
+it Le basi
+pt O básico
+
+> Un chiffre n'a qu'une seule place possible dans une ligne, une colonne ou un bloc.
+en A digit has only one possible place in a row, a column or a box.
+es Una cifra solo tiene un sitio posible en una fila, una columna o un bloque.
+de Eine Ziffer hat in einer Zeile, einer Spalte oder einem Block nur einen möglichen Platz.
+it Una cifra ha un solo posto possibile in una riga, una colonna o un blocco.
+pt Um número tem um único lugar possível em uma linha, coluna ou bloco.
+
+> Balaye les chiffres les plus présents sur la grille en premier : ils laissent peu de places libres.
+en Scan the digits that appear most often on the grid first: they leave few free places.
+es Recorre primero las cifras que más aparecen en la cuadrícula: dejan pocos sitios libres.
+de Prüfe zuerst die Ziffern, die am häufigsten im Gitter stehen: Sie lassen nur wenige freie Plätze.
+it Scansiona prima le cifre più presenti nella griglia: lasciano pochi posti liberi.
+pt Varra primeiro os números que mais aparecem na grade: eles deixam poucos lugares livres.
+
+> Choisis un chiffre et une zone (un bloc, par exemple). Pour chaque case vide de la zone, vérifie si ce chiffre est déjà présent sur sa ligne, sa colonne ou son bloc.
+en Pick a digit and an area (a box, for example). For each empty cell in that area, check whether the digit is already in its row, column or box.
+es Elige una cifra y una zona (un bloque, por ejemplo). Para cada casilla vacía de la zona, comprueba si esa cifra ya está en su fila, su columna o su bloque.
+de Wähle eine Ziffer und einen Bereich (zum Beispiel einen Block). Prüfe für jedes leere Feld des Bereichs, ob die Ziffer schon in seiner Zeile, Spalte oder seinem Block steht.
+it Scegli una cifra e una zona (un blocco, per esempio). Per ogni casella vuota della zona, controlla se la cifra è già presente nella sua riga, colonna o blocco.
+pt Escolha um número e uma área (um bloco, por exemplo). Para cada casa vazia da área, veja se esse número já está na linha, na coluna ou no bloco dela.
+
+> S'il ne reste qu'une seule case possible, le chiffre va forcément là. C'est la technique la plus utilisée : commence toujours par balayer les blocs chiffre par chiffre.
+en If only one cell is left, the digit must go there. It's the most used technique: always start by scanning the boxes digit by digit.
+es Si solo queda una casilla posible, la cifra va ahí sin falta. Es la técnica más usada: empieza siempre recorriendo los bloques cifra a cifra.
+de Bleibt nur ein mögliches Feld, gehört die Ziffer zwingend dorthin. Das ist die meistgenutzte Technik: Beginne immer damit, die Blöcke Ziffer für Ziffer abzusuchen.
+it Se resta una sola casella possibile, la cifra va per forza lì. È la tecnica più usata: comincia sempre scansionando i blocchi cifra per cifra.
+pt Se sobrar uma única casa possível, o número vai obrigatoriamente ali. É a técnica mais usada: comece sempre varrendo os blocos número por número.
+
+> Une case n'a plus qu'un seul candidat.
+en A cell has only one candidate left.
+es A una casilla solo le queda un candidato.
+de Ein Feld hat nur noch einen Kandidaten.
+it Una casella ha un solo candidato rimasto.
+pt Uma casa tem só um candidato.
+
+> Les cases au croisement d'une ligne et d'une colonne très remplies sont les meilleures candidates.
+en Cells where a very full row and column cross are the best ones to look at.
+es Las casillas donde se cruzan una fila y una columna muy llenas son las mejores candidatas.
+de Felder an der Kreuzung einer sehr vollen Zeile und Spalte sind die besten Kandidaten.
+it Le caselle all'incrocio di una riga e una colonna molto piene sono le candidate migliori.
+pt As casas no cruzamento de uma linha e uma coluna bem cheias são as melhores candidatas.
+
+> Prends une case et regarde tous les chiffres présents sur sa ligne, sa colonne et son bloc. S'ils éliminent tous les chiffres sauf un, ce dernier est la réponse.
+en Take a cell and look at every digit in its row, column and box. If they rule out every digit but one, that one is the answer.
+es Toma una casilla y mira todas las cifras de su fila, su columna y su bloque. Si descartan todas las cifras menos una, esa es la respuesta.
+de Nimm ein Feld und schau dir alle Ziffern in seiner Zeile, Spalte und seinem Block an. Schließen sie alle Ziffern bis auf eine aus, ist diese die Lösung.
+it Prendi una casella e guarda tutte le cifre presenti nella sua riga, colonna e blocco. Se escludono tutte le cifre tranne una, quella è la risposta.
+pt Pegue uma casa e olhe todos os números da linha, da coluna e do bloco dela. Se eles excluírem todos os números menos um, esse é a resposta.
+
+> Cette technique devient très puissante quand tu tiens tes notes à jour : une case réduite à une seule note est un singleton nu.
+en This technique becomes very powerful when you keep your notes up to date: a cell down to a single note is a naked single.
+es Esta técnica se vuelve muy potente cuando mantienes tus notas al día: una casilla reducida a una sola nota es un único desnudo.
+de Diese Technik wird sehr stark, wenn du deine Notizen aktuell hältst: Ein Feld mit nur noch einer Notiz ist ein nackter Einer.
+it Questa tecnica diventa molto potente quando tieni le note aggiornate: una casella ridotta a una sola nota è un singolo nudo.
+pt Esta técnica fica muito poderosa quando você mantém as notas em dia: uma casa reduzida a uma única nota é um único óbvio.
+
+> Intersections
+en Intersections
+es Intersecciones
+de Schnittmengen
+it Intersezioni
+pt Interseções
+
+> Dans un bloc, un chiffre est confiné à une seule ligne (ou colonne).
+en Inside a box, a digit is confined to a single row (or column).
+es En un bloque, una cifra está confinada en una sola fila (o columna).
+de In einem Block ist eine Ziffer auf eine einzige Zeile (oder Spalte) beschränkt.
+it In un blocco, una cifra è confinata in una sola riga (o colonna).
+pt Em um bloco, um número está restrito a uma única linha (ou coluna).
+
+> Le bloc « pointe » vers la ligne : suis la direction de l'alignement.
+en The box “points” along the row: follow the direction of the alignment.
+es El bloque «apunta» hacia la fila: sigue la dirección de la alineación.
+de Der Block „zeigt“ entlang der Zeile: Folge der Richtung der Ausrichtung.
+it Il blocco «punta» verso la riga: segui la direzione dell'allineamento.
+pt O bloco “aponta” para a linha: siga a direção do alinhamento.
+
+> Si, dans un bloc, toutes les places possibles d'un chiffre sont alignées sur la même ligne, alors ce chiffre sera sur cette ligne, à l'intérieur du bloc.
+en If, inside a box, all the possible places for a digit line up on the same row, then that digit will be on that row, within the box.
+es Si, en un bloque, todos los sitios posibles de una cifra están alineados en la misma fila, esa cifra estará en esa fila, dentro del bloque.
+de Liegen in einem Block alle möglichen Plätze einer Ziffer in derselben Zeile, dann steht die Ziffer in dieser Zeile, innerhalb des Blocks.
+it Se in un blocco tutti i posti possibili di una cifra sono allineati sulla stessa riga, quella cifra sarà su quella riga, dentro il blocco.
+pt Se, em um bloco, todos os lugares possíveis de um número estão alinhados na mesma linha, esse número vai estar nessa linha, dentro do bloco.
+
+> Conséquence : il ne peut pas apparaître ailleurs sur cette ligne. On l'élimine des cases de la ligne situées hors du bloc.
+en Consequence: it can't appear anywhere else on that row. We eliminate it from the row's cells outside the box.
+es Consecuencia: no puede aparecer en otro sitio de esa fila. Lo eliminamos de las casillas de la fila que están fuera del bloque.
+de Folge: Sie kann nirgendwo sonst in dieser Zeile vorkommen. Wir streichen sie aus den Feldern der Zeile außerhalb des Blocks.
+it Conseguenza: non può comparire altrove su quella riga. La eliminiamo dalle caselle della riga fuori dal blocco.
+pt Consequência: ele não pode aparecer em outro lugar dessa linha. Eliminamos ele das casas da linha que ficam fora do bloco.
+
+> Sur une ligne (ou colonne), un chiffre est confiné à un seul bloc.
+en On a row (or column), a digit is confined to a single box.
+es En una fila (o columna), una cifra está confinada en un solo bloque.
+de In einer Zeile (oder Spalte) ist eine Ziffer auf einen einzigen Block beschränkt.
+it Su una riga (o colonna), una cifra è confinata in un solo blocco.
+pt Em uma linha (ou coluna), um número está restrito a um único bloco.
+
+> Regarde les lignes où un chiffre n'a que 2 ou 3 places.
+en Look at rows where a digit has only 2 or 3 places.
+es Mira las filas donde una cifra solo tiene 2 o 3 sitios.
+de Schau dir Zeilen an, in denen eine Ziffer nur 2 oder 3 Plätze hat.
+it Guarda le righe dove una cifra ha solo 2 o 3 posti.
+pt Olhe as linhas em que um número tem só 2 ou 3 lugares.
+
+> C'est l'inverse de la paire pointante. Si, sur une ligne, toutes les places possibles d'un chiffre tombent dans le même bloc, la ligne « réclame » ce chiffre dans ce bloc.
+en It's the reverse of the pointing pair. If, on a row, all the possible places for a digit fall inside the same box, the row “claims” that digit in that box.
+es Es lo contrario de la pareja apuntadora. Si, en una fila, todos los sitios posibles de una cifra caen en el mismo bloque, la fila «reclama» esa cifra en ese bloque.
+de Das Gegenstück zum zeigenden Paar. Fallen in einer Zeile alle möglichen Plätze einer Ziffer in denselben Block, „beansprucht“ die Zeile diese Ziffer in diesem Block.
+it È l'inverso della coppia puntante. Se su una riga tutti i posti possibili di una cifra cadono nello stesso blocco, la riga «reclama» quella cifra in quel blocco.
+pt É o contrário do par apontador. Se, em uma linha, todos os lugares possíveis de um número caem no mesmo bloco, a linha “reivindica” esse número nesse bloco.
+
+> On peut donc l'éliminer des autres cases du bloc qui ne sont pas sur cette ligne.
+en So we can eliminate it from the box's other cells that aren't on that row.
+es Así que podemos eliminarla de las demás casillas del bloque que no están en esa fila.
+de Wir können sie also aus den übrigen Feldern des Blocks streichen, die nicht in dieser Zeile liegen.
+it Possiamo quindi eliminarla dalle altre caselle del blocco che non sono su quella riga.
+pt Então podemos eliminá-lo das outras casas do bloco que não estão nessa linha.
+
+> Sous-ensembles
+en Subsets
+es Subconjuntos
+de Teilmengen
+it Sottoinsiemi
+pt Subconjuntos
+
+> Deux cases d'une zone se partagent exactement les deux mêmes candidats.
+en Two cells in an area share exactly the same two candidates.
+es Dos casillas de una zona comparten exactamente los mismos dos candidatos.
+de Zwei Felder eines Bereichs teilen sich genau dieselben zwei Kandidaten.
+it Due caselle di una zona condividono esattamente gli stessi due candidati.
+pt Duas casas de uma área compartilham exatamente os mesmos dois candidatos.
+
+> Repère les cases avec exactement deux notes : les paires sautent aux yeux.
+en Spot the cells with exactly two notes: pairs jump out at you.
+es Localiza las casillas con exactamente dos notas: las parejas saltan a la vista.
+de Achte auf Felder mit genau zwei Notizen: Paare springen ins Auge.
+it Individua le caselle con esattamente due note: le coppie saltano all'occhio.
+pt Procure as casas com exatamente duas notas: os pares saltam aos olhos.
+
+> Si deux cases d'une même zone ne peuvent contenir que {3, 7}, l'une sera 3 et l'autre 7. On ne sait pas laquelle, mais ces deux chiffres sont réservés.
+en If two cells in the same area can only hold {3, 7}, one will be 3 and the other 7. We don't know which, but those two digits are reserved.
+es Si dos casillas de una misma zona solo pueden contener {3, 7}, una será 3 y la otra 7. No sabemos cuál, pero esas dos cifras están reservadas.
+de Wenn zwei Felder desselben Bereichs nur {3, 7} enthalten können, ist eines 3 und das andere 7. Welches, wissen wir nicht, aber diese beiden Ziffern sind reserviert.
+it Se due caselle della stessa zona possono contenere solo {3, 7}, una sarà 3 e l'altra 7. Non sappiamo quale, ma queste due cifre sono riservate.
+pt Se duas casas da mesma área só podem conter {3, 7}, uma será 3 e a outra 7. Não sabemos qual, mas esses dois números estão reservados.
+
+> On élimine donc 3 et 7 de toutes les autres cases de la zone.
+en So we eliminate 3 and 7 from every other cell in the area.
+es Así que eliminamos el 3 y el 7 de todas las demás casillas de la zona.
+de Wir streichen also 3 und 7 aus allen anderen Feldern des Bereichs.
+it Eliminiamo quindi 3 e 7 da tutte le altre caselle della zona.
+pt Então eliminamos o 3 e o 7 de todas as outras casas da área.
+
+> Deux chiffres n'ont que les deux mêmes places possibles dans une zone.
+en Two digits have only the same two possible places in an area.
+es Dos cifras solo tienen los mismos dos sitios posibles en una zona.
+de Zwei Ziffern haben in einem Bereich nur dieselben zwei möglichen Plätze.
+it Due cifre hanno solo gli stessi due posti possibili in una zona.
+pt Dois números têm só os mesmos dois lugares possíveis em uma área.
+
+> Pour chaque chiffre, compte ses places possibles dans la zone. Cherche deux chiffres à deux places identiques.
+en For each digit, count its possible places in the area. Look for two digits with the same two places.
+es Para cada cifra, cuenta sus sitios posibles en la zona. Busca dos cifras con los mismos dos sitios.
+de Zähle für jede Ziffer ihre möglichen Plätze im Bereich. Suche zwei Ziffern mit denselben zwei Plätzen.
+it Per ogni cifra, conta i suoi posti possibili nella zona. Cerca due cifre con gli stessi due posti.
+pt Para cada número, conte os lugares possíveis dele na área. Procure dois números com os mesmos dois lugares.
+
+> Si, dans une zone, le 4 et le 9 ne peuvent aller que dans les deux mêmes cases, ces deux cases contiendront 4 et 9.
+en If, in an area, the 4 and the 9 can only go in the same two cells, those two cells will hold 4 and 9.
+es Si, en una zona, el 4 y el 9 solo pueden ir en las mismas dos casillas, esas dos casillas contendrán el 4 y el 9.
+de Können in einem Bereich die 4 und die 9 nur in dieselben zwei Felder, dann enthalten diese beiden Felder 4 und 9.
+it Se in una zona il 4 e il 9 possono andare solo nelle stesse due caselle, quelle due caselle conterranno 4 e 9.
+pt Se, em uma área, o 4 e o 9 só podem ir nas mesmas duas casas, essas duas casas vão conter 4 e 9.
+
+> Leurs autres candidats sont donc faux : on les élimine. La paire était « cachée » parmi d'autres notes.
+en Their other candidates are therefore wrong: we eliminate them. The pair was “hidden” among other notes.
+es Sus demás candidatos son por tanto falsos: los eliminamos. La pareja estaba «oculta» entre otras notas.
+de Ihre anderen Kandidaten sind also falsch: Wir streichen sie. Das Paar war zwischen anderen Notizen „versteckt“.
+it I loro altri candidati sono quindi sbagliati: li eliminiamo. La coppia era «nascosta» tra altre note.
+pt Os outros candidatos delas estão errados: eliminamos todos. O par estava “escondido” entre outras notas.
+
+> Trois cases d'une zone ne contiennent, à elles trois, que trois candidats.
+en Three cells in an area hold only three candidates between them.
+es Tres casillas de una zona solo contienen, entre las tres, tres candidatos.
+de Drei Felder eines Bereichs enthalten zusammen nur drei Kandidaten.
+it Tre caselle di una zona contengono, in tutto, solo tre candidati.
+pt Três casas de uma área contêm, juntas, só três candidatos.
+
+> Pense « union » : l'ensemble des notes des trois cases tient en trois chiffres.
+en Think “union”: all the notes of the three cells fit into three digits.
+es Piensa en «unión»: el conjunto de notas de las tres casillas cabe en tres cifras.
+de Denk an die „Vereinigung“: Alle Notizen der drei Felder passen in drei Ziffern.
+it Pensa all'«unione»: l'insieme delle note delle tre caselle sta in tre cifre.
+pt Pense em “união”: o conjunto de notas das três casas cabe em três números.
+
+> Généralisation de la paire nue : trois cases dont l'union des candidats est {1, 5, 8} (par exemple {1,5}, {5,8} et {1,8}).
+en A generalization of the naked pair: three cells whose candidates together make {1, 5, 8} (for example {1,5}, {5,8} and {1,8}).
+es Generalización de la pareja desnuda: tres casillas cuya unión de candidatos es {1, 5, 8} (por ejemplo {1,5}, {5,8} y {1,8}).
+de Verallgemeinerung des nackten Paars: drei Felder, deren Kandidaten zusammen {1, 5, 8} ergeben (zum Beispiel {1,5}, {5,8} und {1,8}).
+it Generalizzazione della coppia nuda: tre caselle la cui unione dei candidati è {1, 5, 8} (per esempio {1,5}, {5,8} e {1,8}).
+pt Generalização do par óbvio: três casas cuja união de candidatos é {1, 5, 8} (por exemplo {1,5}, {5,8} e {1,8}).
+
+> Ces trois chiffres leur sont réservés : on les élimine du reste de la zone. Chaque case n'a pas besoin de contenir les trois chiffres.
+en Those three digits are reserved for them: we eliminate them from the rest of the area. Each cell doesn't need to hold all three digits.
+es Esas tres cifras les están reservadas: las eliminamos del resto de la zona. No hace falta que cada casilla contenga las tres cifras.
+de Diese drei Ziffern sind für sie reserviert: Wir streichen sie im Rest des Bereichs. Nicht jedes Feld muss alle drei Ziffern enthalten.
+it Queste tre cifre sono riservate a loro: le eliminiamo dal resto della zona. Non serve che ogni casella contenga tutte e tre le cifre.
+pt Esses três números ficam reservados para elas: eliminamos eles do resto da área. Cada casa não precisa conter os três números.
+
+> Trois chiffres n'ont que trois places possibles dans une zone.
+en Three digits have only three possible places in an area.
+es Tres cifras solo tienen tres sitios posibles en una zona.
+de Drei Ziffern haben in einem Bereich nur drei mögliche Plätze.
+it Tre cifre hanno solo tre posti possibili in una zona.
+pt Três números têm só três lugares possíveis em uma área.
+
+> Technique rare et difficile à voir : vérifie-la quand une zone semble bloquée.
+en A rare technique that's hard to see: check for it when an area seems stuck.
+es Técnica rara y difícil de ver: búscala cuando una zona parezca bloqueada.
+de Eine seltene, schwer zu erkennende Technik: Prüfe sie, wenn ein Bereich festzustecken scheint.
+it Tecnica rara e difficile da vedere: cercala quando una zona sembra bloccata.
+pt Técnica rara e difícil de ver: procure por ela quando uma área parecer travada.
+
+> Si trois chiffres d'une zone ne peuvent aller que dans les trois mêmes cases, ces cases leur appartiennent.
+en If three digits in an area can only go in the same three cells, those cells belong to them.
+es Si tres cifras de una zona solo pueden ir en las mismas tres casillas, esas casillas les pertenecen.
+de Können drei Ziffern eines Bereichs nur in dieselben drei Felder, gehören diese Felder ihnen.
+it Se tre cifre di una zona possono andare solo nelle stesse tre caselle, quelle caselle appartengono a loro.
+pt Se três números de uma área só podem ir nas mesmas três casas, essas casas pertencem a eles.
+
+> On élimine tous les autres candidats de ces trois cases.
+en We eliminate all the other candidates from those three cells.
+es Eliminamos todos los demás candidatos de esas tres casillas.
+de Wir streichen alle anderen Kandidaten aus diesen drei Feldern.
+it Eliminiamo tutti gli altri candidati da quelle tre caselle.
+pt Eliminamos todos os outros candidatos dessas três casas.
+
+> Poissons
+en Fish
+es Peces
+de Fische
+it Pesci
+pt Peixes
+
+> Un chiffre forme un rectangle sur deux lignes et deux colonnes.
+en A digit forms a rectangle across two rows and two columns.
+es Una cifra forma un rectángulo sobre dos filas y dos columnas.
+de Eine Ziffer bildet ein Rechteck über zwei Zeilen und zwei Spalten.
+it Una cifra forma un rettangolo su due righe e due colonne.
+pt Um número forma um retângulo em duas linhas e duas colunas.
+
+> Choisis un chiffre et cherche les lignes où il n'a que deux places.
+en Pick a digit and look for rows where it has only two places.
+es Elige una cifra y busca las filas donde solo tiene dos sitios.
+de Wähle eine Ziffer und suche Zeilen, in denen sie nur zwei Plätze hat.
+it Scegli una cifra e cerca le righe in cui ha solo due posti.
+pt Escolha um número e procure as linhas em que ele tem só dois lugares.
+
+> Sur deux lignes, un chiffre n'est possible que dans les deux mêmes colonnes. Les quatre cases forment un rectangle.
+en On two rows, a digit is only possible in the same two columns. The four cells form a rectangle.
+es En dos filas, una cifra solo es posible en las mismas dos columnas. Las cuatro casillas forman un rectángulo.
+de In zwei Zeilen ist eine Ziffer nur in denselben zwei Spalten möglich. Die vier Felder bilden ein Rechteck.
+it Su due righe una cifra è possibile solo nelle stesse due colonne. Le quattro caselle formano un rettangolo.
+pt Em duas linhas, um número só é possível nas mesmas duas colunas. As quatro casas formam um retângulo.
+
+> Soit le chiffre occupe les coins « en diagonale », soit l'autre diagonale. Dans les deux cas, chacune des deux colonnes reçoit son chiffre sur ces lignes : on l'élimine du reste des colonnes.
+en Either the digit takes one diagonal pair of corners or the other. Either way, each of the two columns gets its digit on these rows: we eliminate it from the rest of the columns.
+es O la cifra ocupa las esquinas de una diagonal, o las de la otra. En ambos casos, cada una de las dos columnas recibe su cifra en esas filas: la eliminamos del resto de las columnas.
+de Entweder besetzt die Ziffer die Ecken der einen Diagonale oder die der anderen. In beiden Fällen erhält jede der zwei Spalten ihre Ziffer in diesen Zeilen: Wir streichen sie im Rest der Spalten.
+it O la cifra occupa gli angoli di una diagonale, o quelli dell'altra. In entrambi i casi ciascuna delle due colonne riceve la sua cifra su queste righe: la eliminiamo dal resto delle colonne.
+pt Ou o número ocupa os cantos de uma diagonal, ou os da outra. Nos dois casos, cada uma das duas colunas recebe seu número nessas linhas: eliminamos ele do resto das colunas.
+
+> Le même raisonnement marche en inversant lignes et colonnes.
+en The same reasoning works with rows and columns swapped.
+es El mismo razonamiento funciona intercambiando filas y columnas.
+de Dieselbe Überlegung funktioniert mit vertauschten Zeilen und Spalten.
+it Lo stesso ragionamento funziona scambiando righe e colonne.
+pt O mesmo raciocínio funciona trocando linhas e colunas.
+
+> Ailes
+en Wings
+es Alas
+de Flügel
+it Ali
+pt Asas
+
+> Un pivot {X,Y} et deux ailes {X,Z} et {Y,Z} éliminent Z.
+en A pivot {X,Y} and two wings {X,Z} and {Y,Z} eliminate Z.
+es Un pivote {X,Y} y dos alas {X,Z} e {Y,Z} eliminan Z.
+de Ein Angelpunkt {X,Y} und zwei Flügel {X,Z} und {Y,Z} streichen Z.
+it Un perno {X,Y} e due ali {X,Z} e {Y,Z} eliminano Z.
+pt Um pivô {X,Y} e duas asas {X,Z} e {Y,Z} eliminam Z.
+
+> Ne travaille qu'avec des cases à deux candidats : ce sont les briques de l'XY-Wing.
+en Only work with two-candidate cells: they're the building blocks of the XY-Wing.
+es Trabaja solo con casillas de dos candidatos: son los ladrillos del XY-Wing.
+de Arbeite nur mit Feldern mit zwei Kandidaten: Sie sind die Bausteine des XY-Wings.
+it Lavora solo con caselle a due candidati: sono i mattoni dell'XY-Wing.
+pt Trabalhe só com casas de dois candidatos: elas são os tijolos do XY-Wing.
+
+> Le pivot ne peut valoir que X ou Y. S'il vaut X, l'aile {X,Z} vaut Z. S'il vaut Y, l'aile {Y,Z} vaut Z.
+en The pivot can only be X or Y. If it's X, the wing {X,Z} is Z. If it's Y, the wing {Y,Z} is Z.
+es El pivote solo puede valer X o Y. Si vale X, el ala {X,Z} vale Z. Si vale Y, el ala {Y,Z} vale Z.
+de Der Angelpunkt kann nur X oder Y sein. Ist er X, ist der Flügel {X,Z} gleich Z. Ist er Y, ist der Flügel {Y,Z} gleich Z.
+it Il perno può valere solo X o Y. Se vale X, l'ala {X,Z} vale Z. Se vale Y, l'ala {Y,Z} vale Z.
+pt O pivô só pode valer X ou Y. Se valer X, a asa {X,Z} vale Z. Se valer Y, a asa {Y,Z} vale Z.
+
+> Dans tous les cas, une des deux ailes vaut Z. Toute case qui voit les deux ailes ne peut donc pas contenir Z.
+en Either way, one of the two wings is Z. So any cell that sees both wings can't hold Z.
+es En cualquier caso, una de las dos alas vale Z. Así que ninguna casilla que vea las dos alas puede contener Z.
+de In jedem Fall ist einer der beiden Flügel Z. Kein Feld, das beide Flügel sieht, kann also Z enthalten.
+it In ogni caso una delle due ali vale Z. Nessuna casella che vede entrambe le ali può quindi contenere Z.
+pt Em qualquer caso, uma das duas asas vale Z. Então nenhuma casa que vê as duas asas pode conter Z.
+
+> Le X-Wing à trois lignes et trois colonnes.
+en The X-Wing, with three rows and three columns.
+es El X-Wing con tres filas y tres columnas.
+de Der X-Wing mit drei Zeilen und drei Spalten.
+it L'X-Wing con tre righe e tre colonne.
+pt O X-Wing com três linhas e três colunas.
+
+> Cherche des lignes où le chiffre n'a que deux ou trois places, dans les mêmes trois colonnes.
+en Look for rows where the digit has only two or three places, within the same three columns.
+es Busca filas donde la cifra solo tenga dos o tres sitios, en las mismas tres columnas.
+de Suche Zeilen, in denen die Ziffer nur zwei oder drei Plätze hat, in denselben drei Spalten.
+it Cerca righe in cui la cifra ha solo due o tre posti, nelle stesse tre colonne.
+pt Procure linhas em que o número tem só dois ou três lugares, nas mesmas três colunas.
+
+> Sur trois lignes, un chiffre n'est possible que dans trois colonnes (pas forcément les trois sur chaque ligne).
+en On three rows, a digit is only possible in three columns (not necessarily all three on every row).
+es En tres filas, una cifra solo es posible en tres columnas (no necesariamente las tres en cada fila).
+de In drei Zeilen ist eine Ziffer nur in drei Spalten möglich (nicht unbedingt alle drei in jeder Zeile).
+it Su tre righe una cifra è possibile solo in tre colonne (non per forza tutte e tre su ogni riga).
+pt Em três linhas, um número só é possível em três colunas (não necessariamente as três em cada linha).
+
+> Ces trois colonnes recevront leur chiffre sur ces trois lignes : on l'élimine du reste des colonnes.
+en Those three columns will get their digit on these three rows: we eliminate it from the rest of the columns.
+es Esas tres columnas recibirán su cifra en esas tres filas: la eliminamos del resto de las columnas.
+de Diese drei Spalten erhalten ihre Ziffer in diesen drei Zeilen: Wir streichen sie im Rest der Spalten.
+it Queste tre colonne riceveranno la loro cifra su queste tre righe: la eliminiamo dal resto delle colonne.
+pt Essas três colunas vão receber o número nessas três linhas: eliminamos ele do resto das colunas.
+
+> Un pivot {X,Y,Z} et deux ailes {X,Z} et {Y,Z} éliminent Z.
+en A pivot {X,Y,Z} and two wings {X,Z} and {Y,Z} eliminate Z.
+es Un pivote {X,Y,Z} y dos alas {X,Z} e {Y,Z} eliminan Z.
+de Ein Angelpunkt {X,Y,Z} und zwei Flügel {X,Z} und {Y,Z} streichen Z.
+it Un perno {X,Y,Z} e due ali {X,Z} e {Y,Z} eliminano Z.
+pt Um pivô {X,Y,Z} e duas asas {X,Z} e {Y,Z} eliminam Z.
+
+> Le pivot et une aile sont presque toujours dans le même bloc.
+en The pivot and one wing are almost always in the same box.
+es El pivote y un ala están casi siempre en el mismo bloque.
+de Angelpunkt und ein Flügel liegen fast immer im selben Block.
+it Il perno e un'ala sono quasi sempre nello stesso blocco.
+pt O pivô e uma asa estão quase sempre no mesmo bloco.
+
+> Variante de l'XY-Wing où le pivot contient aussi Z. L'un des trois (pivot ou ailes) vaudra forcément Z.
+en A variant of the XY-Wing where the pivot also holds Z. One of the three (pivot or wings) must be Z.
+es Variante del XY-Wing en la que el pivote también contiene Z. Uno de los tres (pivote o alas) valdrá Z sin remedio.
+de Variante des XY-Wings, bei der der Angelpunkt auch Z enthält. Eines der drei Felder (Angelpunkt oder Flügel) ist zwingend Z.
+it Variante dell'XY-Wing in cui il perno contiene anche Z. Uno dei tre (perno o ali) varrà per forza Z.
+pt Variante do XY-Wing em que o pivô também contém Z. Um dos três (pivô ou asas) será obrigatoriamente Z.
+
+> On ne peut éliminer Z que des cases qui voient les trois cases à la fois, en général dans le bloc du pivot.
+en We can only eliminate Z from cells that see all three at once, usually in the pivot's box.
+es Solo podemos eliminar Z de las casillas que ven las tres a la vez, normalmente en el bloque del pivote.
+de Z lässt sich nur aus Feldern streichen, die alle drei gleichzeitig sehen, meist im Block des Angelpunkts.
+it Possiamo eliminare Z solo dalle caselle che vedono tutte e tre insieme, di solito nel blocco del perno.
+pt Só podemos eliminar Z das casas que veem as três ao mesmo tempo, em geral no bloco do pivô.
+
+> Raisonnement
+en Reasoning
+es Razonamiento
+de Schlussfolgern
+it Ragionamento
+pt Raciocínio
+
+> Supposer un chiffre, suivre les conséquences, tomber sur une impossibilité.
+en Assume a digit, follow the consequences, hit an impossibility.
+es Suponer una cifra, seguir las consecuencias, dar con una imposibilidad.
+de Eine Ziffer annehmen, den Folgen nachgehen, auf eine Unmöglichkeit stoßen.
+it Supporre una cifra, seguire le conseguenze, arrivare a un'impossibilità.
+pt Supor um número, seguir as consequências, chegar a uma impossibilidade.
+
+> Choisis les cases à deux candidats : si l'un mène à l'absurde, l'autre est forcément le bon.
+en Pick two-candidate cells: if one candidate leads to a contradiction, the other must be right.
+es Elige casillas de dos candidatos: si uno lleva al absurdo, el otro es el bueno sin duda.
+de Wähle Felder mit zwei Kandidaten: Führt einer zum Widerspruch, ist der andere zwingend richtig.
+it Scegli caselle a due candidati: se uno porta all'assurdo, l'altro è per forza quello giusto.
+pt Escolha casas de dois candidatos: se um leva ao absurdo, o outro com certeza é o certo.
+
+> Quand aucune technique ne marche, choisis une case avec deux ou trois candidats et suppose l'un d'eux. Déroule les coups forcés (singletons) qui en découlent.
+en When no technique works, pick a cell with two or three candidates and assume one of them. Play out the forced moves (singles) that follow.
+es Cuando ninguna técnica funciona, elige una casilla con dos o tres candidatos y supón uno de ellos. Desarrolla las jugadas forzadas (únicos) que se derivan.
+de Wenn keine Technik greift, wähle ein Feld mit zwei oder drei Kandidaten und nimm einen davon an. Spiele die daraus folgenden erzwungenen Züge (Einer) durch.
+it Quando nessuna tecnica funziona, scegli una casella con due o tre candidati e supponi uno di essi. Svolgi le mosse forzate (singoli) che ne derivano.
+pt Quando nenhuma técnica funciona, escolha uma casa com dois ou três candidatos e suponha um deles. Siga as jogadas forçadas (únicos) que decorrem disso.
+
+> Si tu arrives à une impossibilité (une case sans candidat, un chiffre sans place dans une zone, un doublon), la supposition était fausse : tu peux rayer ce candidat.
+en If you reach an impossibility (a cell with no candidate, a digit with no place in an area, a duplicate), the assumption was wrong: you can cross out that candidate.
+es Si llegas a una imposibilidad (una casilla sin candidatos, una cifra sin sitio en una zona, un duplicado), la suposición era falsa: puedes tachar ese candidato.
+de Stößt du auf eine Unmöglichkeit (ein Feld ohne Kandidaten, eine Ziffer ohne Platz in einem Bereich, eine doppelte Ziffer), war die Annahme falsch: Du kannst diesen Kandidaten streichen.
+it Se arrivi a un'impossibilità (una casella senza candidati, una cifra senza posto in una zona, un doppione), la supposizione era sbagliata: puoi cancellare quel candidato.
+pt Se você chegar a uma impossibilidade (uma casa sem candidato, um número sem lugar em uma área, uma repetição), a suposição estava errada: pode riscar esse candidato.
+
+> Dans le jeu, le bouton Hypothèse te permet de tester un pari en couleur, puis de revenir en arrière. Sensei peut aussi juger ton pari.
+en In the game, the Guess button lets you test a bet in color, then go back. Sensei can also judge your bet.
+es En el juego, el botón Hipótesis te permite probar una apuesta en color y luego volver atrás. Sensei también puede juzgar tu apuesta.
+de Im Spiel kannst du mit der Schaltfläche Hypothese eine Wette farbig testen und dann zurückgehen. Sensei kann deine Wette auch beurteilen.
+it Nel gioco, il pulsante Ipotesi ti permette di provare una scommessa a colori, poi di tornare indietro. Sensei può anche giudicare la tua scommessa.
+pt No jogo, o botão Hipótese permite testar uma aposta em cor e depois voltar atrás. O Sensei também pode julgar sua aposta.

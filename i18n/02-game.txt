@@ -1,0 +1,750 @@
+# Partie, menu, victoire, import photo, académie, progrès, réglages
+
+> Bonne chance ! Je suis dans le coin.
+en Good luck! I'm close by.
+es ¡Buena suerte! Estoy por aquí.
+de Viel Glück! Ich bin in der Nähe.
+it Buona fortuna! Sono qui vicino.
+pt Boa sorte! Estou por perto.
+
+> Que la logique soit avec toi.
+en May logic be with you.
+es Que la lógica te acompañe.
+de Möge die Logik mit dir sein.
+it Che la logica sia con te.
+pt Que a lógica esteja com você.
+
+> Appelle-moi si besoin. Sensei.
+en Call me if you need me. Sensei.
+es Llámame si me necesitas. Sensei.
+de Ruf mich, wenn du mich brauchst. Sensei.
+it Chiamami se ti serve. Sensei.
+pt Me chame se precisar. Sensei.
+
+> Pari : {c} = {d}
+en Guess: {c} = {d}
+es Apuesta: {c} = {d}
+de Annahme: {c} = {d}
+it Scommessa: {c} = {d}
+pt Aposta: {c} = {d}
+
+> Pari : joue un chiffre
+en Guess: play a digit
+es Apuesta: juega una cifra
+de Annahme: setze eine Ziffer
+it Scommessa: inserisci una cifra
+pt Aposta: jogue um número
+
+> Sélectionne une case
+en Select a cell
+es Selecciona una casilla
+de Wähle ein Feld
+it Seleziona una casella
+pt Selecione uma casa
+
+> Aucune note à effacer
+en No notes to clear
+es No hay notas que borrar
+de Keine Notizen zu löschen
+it Nessuna nota da cancellare
+pt Nenhuma nota para apagar
+
+> {n} case vidée · « Annuler » pour revenir
+en {n} cell cleared · “Undo” to go back
+es {n} casilla vaciada · «Deshacer» para volver
+de {n} Feld geleert · „Rückgängig“ zum Zurückholen
+it {n} casella svuotata · «Annulla» per tornare indietro
+pt {n} casa limpa · “Desfazer” para voltar
+
+> {n} cases vidées · « Annuler » pour revenir
+en {n} cells cleared · “Undo” to go back
+es {n} casillas vaciadas · «Deshacer» para volver
+de {n} Felder geleert · „Rückgängig“ zum Zurückholen
+it {n} caselle svuotate · «Annulla» per tornare indietro
+pt {n} casas limpas · “Desfazer” para voltar
+
+> Abandonne l'hypothèse pour revenir plus loin
+en Drop the guess to go back further
+es Abandona la hipótesis para retroceder más
+de Verwirf die Hypothese, um weiter zurückzugehen
+it Abbandona l'ipotesi per tornare più indietro
+pt Abandone a hipótese para voltar mais
+
+> Notes remplies
+en Notes filled in
+es Notas completadas
+de Notizen ausgefüllt
+it Note compilate
+pt Notas preenchidas
+
+> Zoomer la grille (+)
+en Zoom in (+)
+es Ampliar la cuadrícula (+)
+de Gitter vergrößern (+)
+it Ingrandisci la griglia (+)
+pt Aumentar a grade (+)
+
+> Dézoomer la grille (−)
+en Zoom out (−)
+es Reducir la cuadrícula (−)
+de Gitter verkleinern (−)
+it Riduci la griglia (−)
+pt Diminuir a grade (−)
+
+> Remplir toutes les notes
+en Fill in all notes
+es Rellenar todas las notas
+de Alle Notizen ausfüllen
+it Compila tutte le note
+pt Preencher todas as notas
+
+> Rétablir
+en Redo
+es Rehacer
+de Wiederholen
+it Ripeti
+pt Refazer
+
+> Vérifier la grille
+en Check the puzzle
+es Comprobar el sudoku
+de Rätsel prüfen
+it Verifica la griglia
+pt Verificar a grade
+
+> Aucune erreur pour l'instant
+en No mistakes so far
+es Ningún error por ahora
+de Bisher keine Fehler
+it Nessun errore per ora
+pt Nenhum erro até agora
+
+> {n} erreur signalée
+en {n} mistake flagged
+es {n} error señalado
+de {n} Fehler markiert
+it {n} errore segnalato
+pt {n} erro marcado
+
+> {n} erreurs signalées
+en {n} mistakes flagged
+es {n} errores señalados
+de {n} Fehler markiert
+it {n} errori segnalati
+pt {n} erros marcados
+
+> Copier le code de la grille
+en Copy the puzzle code
+es Copiar el código del sudoku
+de Rätselcode kopieren
+it Copia il codice della griglia
+pt Copiar o código da grade
+
+> Code copié : {code}
+en Code copied: {code}
+es Código copiado: {code}
+de Code kopiert: {code}
+it Codice copiato: {code}
+pt Código copiado: {code}
+
+> Effacer toutes les notes
+en Clear all notes
+es Borrar todas las notas
+de Alle Notizen löschen
+it Cancella tutte le note
+pt Apagar todas as notas
+
+> Recommencer la grille
+en Restart the puzzle
+es Reiniciar el sudoku
+de Rätsel neu starten
+it Ricomincia la griglia
+pt Recomeçar a grade
+
+> Recommencer ?
+en Restart?
+es ¿Reiniciar?
+de Neu starten?
+it Ricominciare?
+pt Recomeçar?
+
+> Toutes tes saisies seront effacées. Le chrono continue.
+en All your entries will be erased. The timer keeps running.
+es Se borrarán todas tus entradas. El cronómetro sigue.
+de Alle deine Eingaben werden gelöscht. Die Uhr läuft weiter.
+it Tutti i tuoi inserimenti verranno cancellati. Il cronometro continua.
+pt Todas as suas jogadas serão apagadas. O cronômetro continua.
+
+> Recommencer
+en Restart
+es Reiniciar
+de Neu starten
+it Ricomincia
+pt Recomeçar
+
+> Abandonner
+en Give up
+es Abandonar
+de Aufgeben
+it Abbandona
+pt Desistir
+
+> Abandonner ?
+en Give up?
+es ¿Abandonar?
+de Aufgeben?
+it Abbandonare?
+pt Desistir?
+
+> La partie ne sera pas comptée comme réussie.
+en This game won't count as solved.
+es La partida no contará como resuelta.
+de Das Spiel zählt nicht als gelöst.
+it La partita non verrà contata come risolta.
+pt A partida não vai contar como resolvida.
+
+> La grille est pleine mais contient des erreurs
+en The puzzle is full but has mistakes
+es El sudoku está lleno pero tiene errores
+de Das Rätsel ist voll, enthält aber Fehler
+it La griglia è piena ma contiene errori
+pt A grade está cheia, mas tem erros
+
+> Grille résolue
+en Puzzle solved
+es Sudoku resuelto
+de Rätsel gelöst
+it Griglia risolta
+pt Grade resolvida
+
+> nouveau record
+en new record
+es nuevo récord
+de neuer Rekord
+it nuovo record
+pt novo recorde
+
+> {diff} {name} en {time}
+en {diff} {name} in {time}
+es {name} {diff} en {time}
+de {name} {diff} in {time}
+it {name} {diff} in {time}
+pt {name} {diff} em {time}
+
+> Niveau {n} atteint · {rank}
+en Level {n} reached · {rank}
+es Nivel {n} alcanzado · {rank}
+de Level {n} erreicht · {rank}
+it Livello {n} raggiunto · {rank}
+pt Nível {n} alcançado · {rank}
+
+> Erreurs
+en Mistakes
+es Errores
+de Fehler
+it Errori
+pt Erros
+
+> Série
+en Streak
+es Racha
+de Serie
+it Serie
+pt Sequência
+
+> {n} j
+en {n} d
+es {n} d
+de {n} T
+it {n} g
+pt {n} d
+
+> Accueil
+en Home
+es Inicio
+de Start
+it Home
+pt Início
+
+> Réinitialiser le zoom
+en Reset zoom
+es Restablecer el zoom
+de Zoom zurücksetzen
+it Reimposta lo zoom
+pt Redefinir o zoom
+
+> Masquer la photo
+en Hide the photo
+es Ocultar la foto
+de Foto ausblenden
+it Nascondi la foto
+pt Ocultar a foto
+
+> Comparer à la photo
+en Compare with the photo
+es Comparar con la foto
+de Mit dem Foto vergleichen
+it Confronta con la foto
+pt Comparar com a foto
+
+> ⚠️ Chiffres en conflit (en rouge) : corrige-les.
+en ⚠️ Conflicting digits (in red): fix them.
+es ⚠️ Cifras en conflicto (en rojo): corrígelas.
+de ⚠️ Ziffern im Konflikt (rot): bitte korrigieren.
+it ⚠️ Cifre in conflitto (in rosso): correggile.
+pt ⚠️ Números em conflito (em vermelho): corrija-os.
+
+> {n} chiffre. Il en faut au moins 17 pour une solution unique.
+en {n} digit. A unique solution needs at least 17.
+es {n} cifra. Hacen falta al menos 17 para una solución única.
+de {n} Ziffer. Für eine eindeutige Lösung braucht es mindestens 17.
+it {n} cifra. Ne servono almeno 17 per una soluzione unica.
+pt {n} número. São necessários pelo menos 17 para uma solução única.
+
+> {n} chiffres. Il en faut au moins 17 pour une solution unique.
+en {n} digits. A unique solution needs at least 17.
+es {n} cifras. Hacen falta al menos 17 para una solución única.
+de {n} Ziffern. Für eine eindeutige Lösung braucht es mindestens 17.
+it {n} cifre. Ne servono almeno 17 per una soluzione unica.
+pt {n} números. São necessários pelo menos 17 para uma solução única.
+
+> ⚠️ Aucune solution : un chiffre est sans doute mal lu.
+en ⚠️ No solution: a digit was probably misread.
+es ⚠️ Sin solución: seguramente una cifra se leyó mal.
+de ⚠️ Keine Lösung: Vermutlich wurde eine Ziffer falsch gelesen.
+it ⚠️ Nessuna soluzione: probabilmente una cifra è stata letta male.
+pt ⚠️ Sem solução: provavelmente um número foi mal lido.
+
+> ⚠️ Plusieurs solutions : il manque probablement un chiffre.
+en ⚠️ Several solutions: a digit is probably missing.
+es ⚠️ Varias soluciones: probablemente falta una cifra.
+de ⚠️ Mehrere Lösungen: Wahrscheinlich fehlt eine Ziffer.
+it ⚠️ Più soluzioni: probabilmente manca una cifra.
+pt ⚠️ Várias soluções: provavelmente falta um número.
+
+> ✓ Grille valide, solution unique.
+en ✓ Valid puzzle, unique solution.
+es ✓ Sudoku válido, solución única.
+de ✓ Gültiges Rätsel, eindeutige Lösung.
+it ✓ Griglia valida, soluzione unica.
+pt ✓ Grade válida, solução única.
+
+> Vérifie les cases en orange.
+en Check the cells in orange.
+es Revisa las casillas en naranja.
+de Prüfe die orangefarbenen Felder.
+it Controlla le caselle in arancione.
+pt Confira as casas em laranja.
+
+> Lecture de la grille…
+en Reading the puzzle…
+es Leyendo el sudoku…
+de Rätsel wird gelesen…
+it Lettura della griglia…
+pt Lendo a grade…
+
+> Je n'ai pas trouvé de grille sur cette photo. Cadre-la en entier, à plat et bien éclairée, puis réessaie.
+en I couldn't find a puzzle in this photo. Frame the whole grid, flat and well lit, then try again.
+es No he encontrado ningún sudoku en esta foto. Encuádralo entero, plano y bien iluminado, y vuelve a intentarlo.
+de Ich habe auf diesem Foto kein Rätsel gefunden. Fotografiere das ganze Gitter, flach und gut beleuchtet, und versuche es erneut.
+it Non ho trovato nessuna griglia in questa foto. Inquadrala per intero, in piano e ben illuminata, poi riprova.
+pt Não encontrei nenhuma grade nesta foto. Enquadre-a inteira, plana e bem iluminada, e tente de novo.
+
+> Touche d'abord une case
+en Tap a cell first
+es Toca primero una casilla
+de Tippe zuerst auf ein Feld
+it Tocca prima una casella
+pt Toque primeiro em uma casa
+
+> Grille gardée · {diff} · retrouve-la sur l'accueil
+en Puzzle saved · {diff} · find it on the home screen
+es Sudoku guardado · {diff} · lo tienes en el inicio
+de Rätsel gespeichert · {diff} · du findest es auf dem Startbildschirm
+it Griglia salvata · {diff} · la ritrovi nella home
+pt Grade guardada · {diff} · está na tela inicial
+
+> {n} chiffre lu
+en {n} digit read
+es {n} cifra leída
+de {n} Ziffer gelesen
+it {n} cifra letta
+pt {n} número lido
+
+> {n} chiffres lus
+en {n} digits read
+es {n} cifras leídas
+de {n} Ziffern gelesen
+it {n} cifre lette
+pt {n} números lidos
+
+> Maîtrisée
+en Mastered
+es Dominada
+de Gemeistert
+it Padroneggiata
+pt Dominada
+
+> Apprise · {n}/3
+en Learned · {n}/3
+es Aprendida · {n}/3
+de Gelernt · {n}/3
+it Imparata · {n}/3
+pt Aprendida · {n}/3
+
+> À découvrir
+en To discover
+es Por descubrir
+de Neu
+it Da scoprire
+pt A descobrir
+
+> {n} / {total} maîtrisées
+en {n} / {total} mastered
+es {n} / {total} dominadas
+de {n} / {total} gemeistert
+it {n} / {total} padroneggiate
+pt {n} / {total} dominadas
+
+> Préparation de l'exercice…
+en Preparing the exercise…
+es Preparando el ejercicio…
+de Übung wird vorbereitet…
+it Preparazione dell'esercizio…
+pt Preparando o exercício…
+
+> Pas de position trouvée cette fois. Touche « Exercice suivant ».
+en No position found this time. Tap “Next exercise”.
+es Esta vez no he encontrado ninguna posición. Toca «Siguiente ejercicio».
+de Diesmal keine Stellung gefunden. Tippe auf „Nächste Übung“.
+it Nessuna posizione trovata stavolta. Tocca «Esercizio successivo».
+pt Nenhuma posição encontrada desta vez. Toque em “Próximo exercício”.
+
+> Touche la case où cette technique permet de placer un chiffre.
+en Tap the cell where this technique places a digit.
+es Toca la casilla donde esta técnica permite colocar una cifra.
+de Tippe auf das Feld, in das diese Technik eine Ziffer setzt.
+it Tocca la casella in cui questa tecnica permette di inserire una cifra.
+pt Toque na casa onde esta técnica permite colocar um número.
+
+> Touche une case d'où cette technique élimine un candidat.
+en Tap a cell where this technique removes a candidate.
+es Toca una casilla de la que esta técnica elimina un candidato.
+de Tippe auf ein Feld, aus dem diese Technik einen Kandidaten streicht.
+it Tocca una casella da cui questa tecnica elimina un candidato.
+pt Toque em uma casa da qual esta técnica elimina um candidato.
+
+> Badge débloqué : {list}
+en Badge unlocked: {list}
+es Insignia desbloqueada: {list}
+de Abzeichen freigeschaltet: {list}
+it Badge sbloccato: {list}
+pt Medalha desbloqueada: {list}
+
+> Bravo !
+en Well done!
+es ¡Bravo!
+de Bravo!
+it Bravo!
+pt Muito bem!
+
+> {tech} maîtrisée !
+en {tech} mastered!
+es ¡Técnica dominada: {tech}!
+de {tech} gemeistert!
+it Tecnica padroneggiata: {tech}!
+pt Técnica dominada: {tech}!
+
+> Pas ici.
+en Not here.
+es Aquí no.
+de Nicht hier.
+it Non qui.
+pt Aqui não.
+
+> Pas ici, réessaie.
+en Not here, try again.
+es Aquí no, inténtalo de nuevo.
+de Nicht hier, versuch es noch einmal.
+it Non qui, riprova.
+pt Aqui não, tente de novo.
+
+> {n} XP au total
+en {n} XP in total
+es {n} XP en total
+de {n} XP insgesamt
+it {n} XP in totale
+pt {n} XP no total
+
+> {n} XP avant le niveau {L}
+en {n} XP to level {L}
+es {n} XP para el nivel {L}
+de Noch {n} XP bis Level {L}
+it {n} XP al livello {L}
+pt {n} XP até o nível {L}
+
+> grilles résolues
+en puzzles solved
+es sudokus resueltos
+de Rätsel gelöst
+it griglie risolte
+pt grades resolvidas
+
+> série · record {n}
+en streak · best {n}
+es racha · récord {n}
+de Serie · Rekord {n}
+it serie · record {n}
+pt sequência · recorde {n}
+
+> temps de jeu
+en time played
+es tiempo de juego
+de Spielzeit
+it tempo di gioco
+pt tempo de jogo
+
+> sans faute
+en flawless
+es impecables
+de fehlerfrei
+it impeccabili
+pt perfeitas
+
+> défis du jour
+en daily challenges
+es retos del día
+de Tagesaufgaben
+it sfide del giorno
+pt desafios do dia
+
+> techniques
+en techniques
+es técnicas
+de Techniken
+it tecniche
+pt técnicas
+
+> Aucune partie terminée pour l'instant.
+en No finished games yet.
+es Aún no has terminado ninguna partida.
+de Noch kein Spiel beendet.
+it Nessuna partita completata per ora.
+pt Nenhuma partida terminada ainda.
+
+> Termine quelques grilles pour voir ta courbe.
+en Solve a few puzzles to see your chart.
+es Resuelve algunos sudokus para ver tu gráfica.
+de Löse ein paar Rätsel, um deine Kurve zu sehen.
+it Completa qualche griglia per vedere il tuo grafico.
+pt Resolva algumas grades para ver seu gráfico.
+
+> plus ancien
+en oldest
+es más antiguo
+de älteste
+it più vecchia
+pt mais antiga
+
+> récent · max {t}
+en recent · max {t}
+es reciente · máx. {t}
+de neueste · max. {t}
+it recente · max {t}
+pt recente · máx. {t}
+
+> Langue
+en Language
+es Idioma
+de Sprache
+it Lingua
+pt Idioma
+
+> Automatique
+en Automatic
+es Automático
+de Automatisch
+it Automatica
+pt Automático
+
+> Thème
+en Theme
+es Tema
+de Design
+it Tema
+pt Tema
+
+> Clair
+en Light
+es Claro
+de Hell
+it Chiaro
+pt Claro
+
+> Sombre
+en Dark
+es Oscuro
+de Dunkel
+it Scuro
+pt Escuro
+
+> Afficher les erreurs dès la saisie
+en Show mistakes as soon as you enter them
+es Mostrar los errores al introducirlos
+de Fehler sofort bei der Eingabe anzeigen
+it Mostra gli errori appena inseriti
+pt Mostrar os erros assim que forem digitados
+
+> Visibles
+en Shown
+es Visibles
+de Sichtbar
+it Visibili
+pt Visíveis
+
+> Masquées
+en Hidden
+es Ocultos
+de Verborgen
+it Nascosti
+pt Ocultos
+
+> Surlignage
+en Highlighting
+es Resaltado
+de Hervorhebung
+it Evidenziazione
+pt Destaque
+
+> Ligne, colonne, bloc et chiffres identiques
+en Row, column, box and matching digits
+es Fila, columna, bloque y cifras iguales
+de Zeile, Spalte, Block und gleiche Ziffern
+it Riga, colonna, blocco e cifre uguali
+pt Linha, coluna, bloco e números iguais
+
+> Nettoyage des notes
+en Note cleanup
+es Limpieza de notas
+de Notizen aufräumen
+it Pulizia delle note
+pt Limpeza das notas
+
+> Retire le chiffre des notes voisines
+en Removes the digit from related notes
+es Quita la cifra de las notas vecinas
+de Entfernt die Ziffer aus benachbarten Notizen
+it Toglie la cifra dalle note vicine
+pt Remove o número das notas vizinhas
+
+> Chronomètre visible
+en Show timer
+es Cronómetro visible
+de Uhr anzeigen
+it Cronometro visibile
+pt Cronômetro visível
+
+> Vibrations
+en Vibration
+es Vibración
+de Vibration
+it Vibrazione
+pt Vibração
+
+> Sons
+en Sounds
+es Sonidos
+de Töne
+it Suoni
+pt Sons
+
+> Sensei bavard
+en Chatty Sensei
+es Sensei hablador
+de Gesprächiger Sensei
+it Sensei chiacchierone
+pt Sensei falante
+
+> Petites réactions du coach pendant la partie
+en Little reactions from the coach while you play
+es Pequeñas reacciones del coach durante la partida
+de Kleine Kommentare des Coachs während des Spiels
+it Piccole reazioni del coach durante la partita
+pt Pequenas reações do coach durante a partida
+
+> Version {v} · données stockées sur cet appareil
+en Version {v} · data stored on this device
+es Versión {v} · datos guardados en este dispositivo
+de Version {v} · Daten auf diesem Gerät gespeichert
+it Versione {v} · dati salvati su questo dispositivo
+pt Versão {v} · dados salvos neste aparelho
+
+> Sauvegarde exportée
+en Backup exported
+es Copia exportada
+de Sicherung exportiert
+it Backup esportato
+pt Backup exportado
+
+> Importer ?
+en Import?
+es ¿Importar?
+de Importieren?
+it Importare?
+pt Importar?
+
+> Tes données actuelles seront remplacées par celles du fichier.
+en Your current data will be replaced by the file's data.
+es Tus datos actuales se sustituirán por los del archivo.
+de Deine aktuellen Daten werden durch die der Datei ersetzt.
+it I tuoi dati attuali verranno sostituiti da quelli del file.
+pt Seus dados atuais serão substituídos pelos do arquivo.
+
+> Importer
+en Import
+es Importar
+de Importieren
+it Importa
+pt Importar
+
+> Sauvegarde importée
+en Backup imported
+es Copia importada
+de Sicherung importiert
+it Backup importato
+pt Backup importado
+
+> Fichier invalide
+en Invalid file
+es Archivo no válido
+de Ungültige Datei
+it File non valido
+pt Arquivo inválido
+
+> Tout effacer ?
+en Erase everything?
+es ¿Borrarlo todo?
+de Alles löschen?
+it Cancellare tutto?
+pt Apagar tudo?
+
+> Progression, historique, badges et partie en cours seront supprimés définitivement.
+en Progress, history, badges and the current game will be permanently deleted.
+es El progreso, el historial, las insignias y la partida en curso se eliminarán para siempre.
+de Fortschritt, Verlauf, Abzeichen und das laufende Spiel werden endgültig gelöscht.
+it Progressi, cronologia, badge e partita in corso verranno eliminati definitivamente.
+pt Progresso, histórico, medalhas e partida em andamento serão apagados para sempre.
+
+> Effacer
+en Erase
+es Borrar
+de Löschen
+it Cancella
+pt Apagar
+
+> Données effacées
+en Data erased
+es Datos borrados
+de Daten gelöscht
+it Dati cancellati
+pt Dados apagados

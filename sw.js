@@ -1,7 +1,8 @@
 /* Service worker : réseau d'abord (mises à jour immédiates), cache en secours (hors ligne). */
-const CACHE = 'sudoku-v1.6.1';
+const CACHE = 'sudoku-v1.7.0';
 const ASSETS = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
+  'js/i18n.js', 'js/locales/en.js', 'js/locales/es.js', 'js/locales/de.js', 'js/locales/it.js', 'js/locales/pt.js',
   'js/engine.js', 'js/worker.js', 'js/lessons.js', 'js/ocr.js', 'js/app.js',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png',
 ];

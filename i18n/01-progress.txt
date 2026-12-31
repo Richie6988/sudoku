@@ -1,0 +1,687 @@
+# Progression, rangs, badges, accueil
+
+> Annuler
+en Cancel
+es Cancelar
+de Abbrechen
+it Annulla
+pt Cancelar
+
+> Novice
+en Novice
+es Novato
+de Neuling
+it Novizio
+pt Novato
+
+> Apprenti
+en Apprentice
+es Aprendiz
+de Lehrling
+it Apprendista
+pt Aprendiz
+
+> Logicien
+en Logician
+es Lógico
+de Logiker
+it Logico
+pt Lógico
+
+> Tacticien
+en Tactician
+es Táctico
+de Taktiker
+it Tattico
+pt Tático
+
+> Stratège
+en Strategist
+es Estratega
+de Stratege
+it Stratega
+pt Estrategista
+
+> Virtuose
+en Virtuoso
+es Virtuoso
+de Virtuose
+it Virtuoso
+pt Virtuoso
+
+> Maître
+en Master
+es Maestro
+de Meister
+it Maestro
+pt Mestre
+
+> Grand Maître
+en Grandmaster
+es Gran Maestro
+de Großmeister
+it Gran Maestro
+pt Grão-Mestre
+
+> Légende
+en Legend
+es Leyenda
+de Legende
+it Leggenda
+pt Lenda
+
+> Grille {diff} {name}
+en {diff} {name} puzzle
+es Sudoku {name} · {diff}
+de Rätsel {name} · {diff}
+it Griglia {name} · {diff}
+pt Grade {name} · {diff}
+
+> Sans erreur
+en No mistakes
+es Sin errores
+de Ohne Fehler
+it Senza errori
+pt Sem erros
+
+> Sans indice
+en No hints
+es Sin pistas
+de Ohne Tipps
+it Senza aiuti
+pt Sem dicas
+
+> Coach ({n})
+en Coach ({n})
+es Coach ({n})
+de Coach ({n})
+it Coach ({n})
+pt Coach ({n})
+
+> Hypothèses ({n})
+en Guesses ({n})
+es Hipótesis ({n})
+de Hypothesen ({n})
+it Ipotesi ({n})
+pt Hipóteses ({n})
+
+> Rapidité
+en Speed
+es Rapidez
+de Tempo
+it Rapidità
+pt Rapidez
+
+> Série de jours
+en Daily streak
+es Racha de días
+de Tagesserie
+it Serie di giorni
+pt Sequência de dias
+
+> Défi du jour
+en Daily challenge
+es Reto del día
+de Tagesaufgabe
+it Sfida del giorno
+pt Desafio do dia
+
+> {n} %
+en {n}%
+es {n} %
+de {n} %
+it {n}%
+pt {n}%
+
+> Premiers pas
+en First steps
+es Primeros pasos
+de Erste Schritte
+it Primi passi
+pt Primeiros passos
+
+> Terminer une grille
+en Solve a puzzle
+es Resuelve un sudoku
+de Ein Rätsel lösen
+it Completa una griglia
+pt Termine uma grade
+
+> Habitué
+en Regular
+es Habitual
+de Stammgast
+it Di casa
+pt Frequentador
+
+> 10 grilles terminées
+en 10 puzzles solved
+es 10 sudokus resueltos
+de 10 Rätsel gelöst
+it 10 griglie completate
+pt 10 grades terminadas
+
+> Assidu
+en Devoted
+es Constante
+de Ausdauernd
+it Assiduo
+pt Assíduo
+
+> 50 grilles terminées
+en 50 puzzles solved
+es 50 sudokus resueltos
+de 50 Rätsel gelöst
+it 50 griglie completate
+pt 50 grades terminadas
+
+> Centurion
+en Centurion
+es Centurión
+de Zenturio
+it Centurione
+pt Centurião
+
+> 100 grilles terminées
+en 100 puzzles solved
+es 100 sudokus resueltos
+de 100 Rätsel gelöst
+it 100 griglie completate
+pt 100 grades terminadas
+
+> Sans faute
+en Flawless
+es Impecable
+de Fehlerfrei
+it Impeccabile
+pt Impecável
+
+> 9×9 Moyen ou plus, sans erreur ni indice
+en Medium 9×9 or harder, no mistakes, no hints
+es 9×9 Medio o más, sin errores ni pistas
+de 9×9 ab Mittel, ohne Fehler und Tipps
+it 9×9 Medio o più, senza errori né aiuti
+pt 9×9 Médio ou mais, sem erros nem dicas
+
+> Tête froide
+en Cool head
+es Cabeza fría
+de Kühler Kopf
+it Sangue freddo
+pt Cabeça fria
+
+> Terminer un 9×9 Difficile
+en Solve a Hard 9×9
+es Resuelve un 9×9 Difícil
+de Ein 9×9 Schwer lösen
+it Completa un 9×9 Difficile
+pt Termine um 9×9 Difícil
+
+> Expert
+en Expert
+es Experto
+de Experte
+it Esperto
+pt Especialista
+
+> Terminer un 9×9 Expert
+en Solve an Expert 9×9
+es Resuelve un 9×9 Experto
+de Ein 9×9 Experte lösen
+it Completa un 9×9 Esperto
+pt Termine um 9×9 Especialista
+
+> Diabolique
+en Diabolical
+es Diabólico
+de Teuflisch
+it Diabolico
+pt Diabólico
+
+> Terminer un 9×9 Diabolique
+en Solve a Diabolical 9×9
+es Resuelve un 9×9 Diabólico
+de Ein 9×9 Teuflisch lösen
+it Completa un 9×9 Diabolico
+pt Termine um 9×9 Diabólico
+
+> Couronne
+en Crown
+es Corona
+de Krone
+it Corona
+pt Coroa
+
+> Diabolique sans indice
+en Diabolical with no hints
+es Diabólico sin pistas
+de Teuflisch ohne Tipps
+it Diabolico senza aiuti
+pt Diabólico sem dicas
+
+> Éclair
+en Lightning
+es Relámpago
+de Blitz
+it Fulmine
+pt Relâmpago
+
+> 9×9 Facile en moins de 4 min
+en Easy 9×9 in under 4 min
+es 9×9 Fácil en menos de 4 min
+de 9×9 Leicht in unter 4 Min.
+it 9×9 Facile in meno di 4 min
+pt 9×9 Fácil em menos de 4 min
+
+> Fusée
+en Rocket
+es Cohete
+de Rakete
+it Razzo
+pt Foguete
+
+> 9×9 Moyen en moins de 8 min
+en Medium 9×9 in under 8 min
+es 9×9 Medio en menos de 8 min
+de 9×9 Mittel in unter 8 Min.
+it 9×9 Medio in meno di 8 min
+pt 9×9 Médio em menos de 8 min
+
+> Lancé
+en On a roll
+es En racha
+de In Fahrt
+it Lanciato
+pt Embalado
+
+> Série de 3 jours
+en 3-day streak
+es Racha de 3 días
+de 3 Tage in Folge
+it Serie di 3 giorni
+pt Sequência de 3 dias
+
+> Semaine parfaite
+en Perfect week
+es Semana perfecta
+de Perfekte Woche
+it Settimana perfetta
+pt Semana perfeita
+
+> Série de 7 jours
+en 7-day streak
+es Racha de 7 días
+de 7 Tage in Folge
+it Serie di 7 giorni
+pt Sequência de 7 dias
+
+> Mois de feu
+en Month on fire
+es Mes en llamas
+de Feuermonat
+it Mese di fuoco
+pt Mês de fogo
+
+> Série de 30 jours
+en 30-day streak
+es Racha de 30 días
+de 30 Tage in Folge
+it Serie di 30 giorni
+pt Sequência de 30 dias
+
+> Rendez-vous
+en Right on time
+es Puntual
+de Pünktlich
+it Appuntamento
+pt Compromisso
+
+> Réussir un défi du jour
+en Complete a daily challenge
+es Supera un reto del día
+de Eine Tagesaufgabe lösen
+it Supera una sfida del giorno
+pt Vença um desafio do dia
+
+> Fidèle
+en Faithful
+es Fiel
+de Treu
+it Fedele
+pt Fiel
+
+> 10 défis du jour
+en 10 daily challenges
+es 10 retos del día
+de 10 Tagesaufgaben
+it 10 sfide del giorno
+pt 10 desafios do dia
+
+> Géant
+en Giant
+es Gigante
+de Riese
+it Gigante
+pt Gigante
+
+> Terminer une grille 12×12 ou plus
+en Solve a 12×12 or larger puzzle
+es Resuelve un sudoku de 12×12 o más
+de Ein Rätsel ab 12×12 lösen
+it Completa una griglia 12×12 o più grande
+pt Termine uma grade 12×12 ou maior
+
+> Casse-tête
+en Brain teaser
+es Rompecabezas
+de Knobler
+it Rompicapo
+pt Quebra-cabeça
+
+> Terminer une grille Puzzle
+en Solve a Jigsaw puzzle
+es Resuelve un sudoku Puzzle
+de Ein Puzzle-Rätsel lösen
+it Completa una griglia Puzzle
+pt Termine uma grade Puzzle
+
+> Touche-à-tout
+en All-rounder
+es Todoterreno
+de Allrounder
+it Tuttofare
+pt Faz-tudo
+
+> Terminer un 4×4, un 6×6 et un 9×9
+en Solve a 4×4, a 6×6 and a 9×9
+es Resuelve un 4×4, un 6×6 y un 9×9
+de Je ein 4×4, 6×6 und 9×9 lösen
+it Completa un 4×4, un 6×6 e un 9×9
+pt Termine um 4×4, um 6×6 e um 9×9
+
+> Oiseau de nuit
+en Night owl
+es Ave nocturna
+de Nachteule
+it Nottambulo
+pt Coruja
+
+> Finir une grille entre minuit et 5 h
+en Solve a puzzle between midnight and 5 a.m.
+es Resuelve un sudoku entre medianoche y las 5
+de Ein Rätsel zwischen Mitternacht und 5 Uhr lösen
+it Completa una griglia tra mezzanotte e le 5
+pt Termine uma grade entre meia-noite e 5h
+
+> Logique pure
+en Pure logic
+es Lógica pura
+de Reine Logik
+it Logica pura
+pt Lógica pura
+
+> 9×9 Difficile+ sans indice ni hypothèse
+en Hard+ 9×9 with no hints or guesses
+es 9×9 Difícil+ sin pistas ni hipótesis
+de 9×9 ab Schwer ohne Tipps und Hypothesen
+it 9×9 Difficile+ senza aiuti né ipotesi
+pt 9×9 Difícil+ sem dicas nem hipóteses
+
+> Sherlock
+en Sherlock
+es Sherlock
+de Sherlock
+it Sherlock
+pt Sherlock
+
+> Suivre une preuve par l'absurde avec Sensei
+en Follow a proof by contradiction with Sensei
+es Sigue una reducción al absurdo con Sensei
+de Einen Widerspruchsbeweis mit Sensei verfolgen
+it Segui una dimostrazione per assurdo con Sensei
+pt Acompanhe uma prova por absurdo com o Sensei
+
+> Du papier au pixel
+en Paper to pixel
+es Del papel al píxel
+de Vom Papier zum Pixel
+it Dalla carta al pixel
+pt Do papel ao pixel
+
+> Résoudre une grille importée
+en Solve an imported puzzle
+es Resuelve un sudoku importado
+de Ein importiertes Rätsel lösen
+it Risolvi una griglia importata
+pt Resolva uma grade importada
+
+> Pilote
+en Pilot
+es Piloto
+de Pilot
+it Pilota
+pt Piloto
+
+> Découvrir un X-Wing
+en Discover an X-Wing
+es Descubre un X-Wing
+de Einen X-Wing entdecken
+it Scopri un X-Wing
+pt Descubra um X-Wing
+
+> Élève
+en Student
+es Alumno
+de Schüler
+it Allievo
+pt Aluno
+
+> Réussir un exercice de l'académie
+en Pass an Academy exercise
+es Supera un ejercicio de la Academia
+de Eine Übung der Akademie bestehen
+it Supera un esercizio dell'Accademia
+pt Conclua um exercício da Academia
+
+> Diplômé
+en Graduate
+es Graduado
+de Absolvent
+it Diplomato
+pt Formado
+
+> Maîtriser 5 techniques
+en Master 5 techniques
+es Domina 5 técnicas
+de 5 Techniken meistern
+it Padroneggia 5 tecniche
+pt Domine 5 técnicas
+
+> Grand sage
+en Great sage
+es Gran sabio
+de Großer Weiser
+it Gran saggio
+pt Grande sábio
+
+> Maîtriser toutes les techniques
+en Master every technique
+es Domina todas las técnicas
+de Alle Techniken meistern
+it Padroneggia tutte le tecniche
+pt Domine todas as técnicas
+
+> Puzzle
+en Jigsaw
+es Puzzle
+de Puzzle
+it Puzzle
+pt Puzzle
+
+> Bonne nuit
+en Good night
+es Buenas noches
+de Gute Nacht
+it Buonanotte
+pt Boa noite
+
+> Bonjour
+en Good morning
+es Buenos días
+de Guten Tag
+it Buongiorno
+pt Bom dia
+
+> Bonsoir
+en Good evening
+es Buenas tardes
+de Guten Abend
+it Buonasera
+pt Boa noite
+
+> Réussi en {time}
+en Solved in {time}
+es Resuelto en {time}
+de Gelöst in {time}
+it Risolto in {time}
+pt Resolvido em {time}
+
+> XP ×{x} · une grille par jour
+en XP ×{x} · one puzzle a day
+es XP ×{x} · un sudoku al día
+de XP ×{x} · ein Rätsel pro Tag
+it XP ×{x} · una griglia al giorno
+pt XP ×{x} · uma grade por dia
+
+> Papier
+en Paper
+es Papel
+de Papier
+it Carta
+pt Papel
+
+> Importée · à jouer
+en Imported · ready to play
+es Importado · por jugar
+de Importiert · bereit
+it Importata · da giocare
+pt Importada · para jogar
+
+> À jouer
+en Ready to play
+es Por jugar
+de Bereit
+it Da giocare
+pt Para jogar
+
+> Reprendre
+en Resume
+es Continuar
+de Fortsetzen
+it Riprendi
+pt Continuar
+
+> Supprimer
+en Delete
+es Eliminar
+de Löschen
+it Elimina
+pt Excluir
+
+> Importée le {date}
+en Imported on {date}
+es Importado el {date}
+de Importiert am {date}
+it Importata il {date}
+pt Importada em {date}
+
+> Nouvelle grille
+en New puzzle
+es Nuevo sudoku
+de Neues Rätsel
+it Nuova griglia
+pt Nova grade
+
+> {p} % rempli
+en {p}% filled
+es {p} % completado
+de {p} % ausgefüllt
+it {p}% completata
+pt {p}% preenchida
+
+> Supprimer cette partie ?
+en Delete this game?
+es ¿Eliminar esta partida?
+de Dieses Spiel löschen?
+it Eliminare questa partita?
+pt Excluir esta partida?
+
+> {title} sera retirée de tes parties en cours.
+en {title} will be removed from your games in progress.
+es {title} se quitará de tus partidas en curso.
+de {title} wird aus deinen laufenden Spielen entfernt.
+it {title} verrà rimossa dalle tue partite in corso.
+pt {title} será removida das suas partidas em andamento.
+
+> Défi du jour déjà réussi. Reviens demain !
+en Daily challenge already done. Come back tomorrow!
+es Reto del día ya superado. ¡Vuelve mañana!
+de Tagesaufgabe schon gelöst. Komm morgen wieder!
+it Sfida del giorno già superata. Torna domani!
+pt Desafio do dia já vencido. Volte amanhã!
+
+> Code de grille
+en Puzzle code
+es Código de sudoku
+de Rätselcode
+it Codice griglia
+pt Código da grade
+
+> Chaque grille a un code (par exemple 9M-K3F9QZ). Saisis-le pour la rejouer.
+en Every puzzle has a code (for example 9M-K3F9QZ). Enter it to play that puzzle again.
+es Cada sudoku tiene un código (por ejemplo 9M-K3F9QZ). Escríbelo para volver a jugarlo.
+de Jedes Rätsel hat einen Code (zum Beispiel 9M-K3F9QZ). Gib ihn ein, um es erneut zu spielen.
+it Ogni griglia ha un codice (per esempio 9M-K3F9QZ). Inseriscilo per rigiocarla.
+pt Cada grade tem um código (por exemplo 9M-K3F9QZ). Digite-o para jogá-la de novo.
+
+> Jouer
+en Play
+es Jugar
+de Spielen
+it Gioca
+pt Jogar
+
+> Code invalide
+en Invalid code
+es Código no válido
+de Ungültiger Code
+it Codice non valido
+pt Código inválido
+
+> Partie en cours mise de côté
+en Current game saved for later
+es Partida en curso guardada
+de Laufendes Spiel beiseitegelegt
+it Partita in corso messa da parte
+pt Partida em andamento guardada
+
+> Génération…
+en Generating…
+es Generando…
+de Wird erstellt…
+it Generazione…
+pt Gerando…
+
+> Erreur de génération
+en Couldn't create the puzzle
+es Error al generar
+de Fehler beim Erstellen
+it Errore di generazione
+pt Erro ao gerar
+
+> Défi
+en Challenge
+es Reto
+de Aufgabe
+it Sfida
+pt Desafio

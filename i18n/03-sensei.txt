@@ -1,0 +1,981 @@
+# Sensei : dialogues du coach (ton : mentor sage, chaleureux et malicieux, tutoiement)
+
+> maître des grilles
+en master of the grid
+es maestro de las cuadrículas
+de Meister der Gitter
+it maestro delle griglie
+pt mestre das grades
+
+> ravi
+en delighted
+es encantado
+de erfreut
+it felice
+pt contente
+
+> hilare
+en laughing
+es muerto de risa
+de lacht
+it divertito
+pt rindo
+
+> réfléchit…
+en thinking…
+es pensando…
+de denkt nach…
+it riflette…
+pt pensando…
+
+> stupéfait
+en amazed
+es asombrado
+de verblüfft
+it stupito
+pt surpreso
+
+> malicieux
+en mischievous
+es pícaro
+de verschmitzt
+it malizioso
+pt maroto
+
+> perplexe
+en puzzled
+es perplejo
+de ratlos
+it perplesso
+pt intrigado
+
+> Merci, je continue
+en Thanks, I'll carry on
+es Gracias, sigo yo
+de Danke, ich mache weiter
+it Grazie, continuo io
+pt Obrigado, eu continuo
+
+> Tes notes en {cells} ne contiennent pas le bon chiffre : il manque un candidat. Je les ignore pour raisonner.
+en Your notes in {cells} don't contain the right digit: a candidate is missing. I'll ignore them while I reason.
+es Tus notas en {cells} no contienen la cifra correcta: falta un candidato. Las ignoro para razonar.
+de Deine Notizen in {cells} enthalten die richtige Ziffer nicht: Ein Kandidat fehlt. Ich ignoriere sie beim Überlegen.
+it Le tue note in {cells} non contengono la cifra giusta: manca un candidato. Le ignoro per ragionare.
+pt Suas notas em {cells} não têm o número certo: falta um candidato. Vou ignorá-las no meu raciocínio.
+
+> Recalcule ces notes
+en Recalculate those notes
+es Recalcula esas notas
+de Diese Notizen neu berechnen
+it Ricalcola quelle note
+pt Recalcule essas notas
+
+> Continue quand même
+en Carry on anyway
+es Sigue de todos modos
+de Trotzdem weiter
+it Continua comunque
+pt Continue mesmo assim
+
+> Je corrige moi-même
+en I'll fix them myself
+es Las corrijo yo
+de Ich korrigiere selbst
+it Correggo io
+pt Eu mesmo corrijo
+
+> Une hypothèse en cours ({c} = {d})… Tu veux que je la mette à l'épreuve ?
+en A guess in progress ({c} = {d})… Want me to put it to the test?
+es Una hipótesis en curso ({c} = {d})… ¿Quieres que la ponga a prueba?
+de Eine laufende Hypothese ({c} = {d})… Soll ich sie auf die Probe stellen?
+it Un'ipotesi in corso ({c} = {d})… Vuoi che la metta alla prova?
+pt Uma hipótese em andamento ({c} = {d})… Quer que eu a coloque à prova?
+
+> Une hypothèse en cours… Tu veux que je la mette à l'épreuve ?
+en A guess in progress… Want me to put it to the test?
+es Una hipótesis en curso… ¿Quieres que la ponga a prueba?
+de Eine laufende Hypothese… Soll ich sie auf die Probe stellen?
+it Un'ipotesi in corso… Vuoi che la metta alla prova?
+pt Uma hipótese em andamento… Quer que eu a coloque à prova?
+
+> Juge mon hypothèse
+en Judge my guess
+es Juzga mi hipótesis
+de Beurteile meine Hypothese
+it Giudica la mia ipotesi
+pt Julgue minha hipótese
+
+> Guide-moi plutôt
+en Guide me instead
+es Mejor guíame
+de Führ mich lieber
+it Guidami piuttosto
+pt Prefiro que me guie
+
+> Sensei, maître des grilles. Je lis dans les sudokus comme dans un livre ouvert. Que veux-tu ?
+en Sensei, master of the grid. I read sudokus like an open book. What do you seek?
+es Sensei, maestro de las cuadrículas. Leo los sudokus como un libro abierto. ¿Qué deseas?
+de Sensei, Meister der Gitter. Ich lese Sudokus wie ein offenes Buch. Was wünschst du?
+it Sensei, maestro delle griglie. Leggo i sudoku come un libro aperto. Che cosa desideri?
+pt Sensei, mestre das grades. Leio sudokus como um livro aberto. O que você deseja?
+
+> Le disciple revient… Que cherches-tu aujourd'hui ?
+en The student returns… What do you seek today?
+es El discípulo regresa… ¿Qué buscas hoy?
+de Der Schüler kehrt zurück… Was suchst du heute?
+it Il discepolo ritorna… Che cosa cerchi oggi?
+pt O discípulo volta… O que procura hoje?
+
+> Tiens, tiens… tu m'appelles déjà ? Dis-moi tout.
+en Well, well… calling me already? Tell me everything.
+es Vaya, vaya… ¿ya me llamas? Cuéntamelo todo.
+de Sieh an… du rufst mich schon? Erzähl mir alles.
+it Bene, bene… mi chiami già? Raccontami tutto.
+pt Ora, ora… já está me chamando? Conte tudo.
+
+> Pense à une case… Non, attends. Dis-moi plutôt ce que tu veux.
+en Think of a cell… No, wait. Just tell me what you want.
+es Piensa en una casilla… No, espera. Mejor dime qué quieres.
+de Denk an ein Feld… Nein, warte. Sag mir lieber, was du willst.
+it Pensa a una casella… No, aspetta. Dimmi piuttosto cosa vuoi.
+pt Pense em uma casa… Não, espere. Melhor me dizer o que você quer.
+
+> On approche du but ! Un dernier coup de pouce ?
+en Almost there! One last nudge?
+es ¡Ya casi está! ¿Un último empujón?
+de Gleich geschafft! Ein letzter Schubs?
+it Ci siamo quasi! Un'ultima spintarella?
+pt Quase lá! Um último empurrãozinho?
+
+> La grille résiste ? Elle ne me résistera pas longtemps.
+en Is the puzzle fighting back? It won't resist me for long.
+es ¿El sudoku se resiste? Conmigo no durará mucho.
+de Das Rätsel wehrt sich? Mir wird es nicht lange standhalten.
+it La griglia resiste? Con me non resisterà a lungo.
+pt A grade está resistindo? Comigo ela não resiste muito.
+
+> Guide-moi
+en Guide me
+es Guíame
+de Führ mich
+it Guidami
+pt Me guie
+
+> Vérifie mes notes
+en Check my notes
+es Revisa mis notas
+de Prüf meine Notizen
+it Controlla le mie note
+pt Confira minhas notas
+
+> J'ai une idée à tester
+en I have an idea to test
+es Tengo una idea que probar
+de Ich will eine Idee testen
+it Ho un'idea da provare
+pt Tenho uma ideia para testar
+
+> Je tente une hypothèse
+en I'll try a guess
+es Pruebo una hipótesis
+de Ich wage eine Hypothese
+it Provo un'ipotesi
+pt Vou tentar uma hipótese
+
+> Avant tout… une erreur s'est glissée dans ta grille. Je ne peux pas raisonner sur du sable !
+en First things first… a mistake has crept into your puzzle. I can't build logic on sand!
+es Antes que nada… se ha colado un error en tu sudoku. ¡No puedo razonar sobre arena!
+de Zuerst einmal… In deinem Rätsel hat sich ein Fehler eingeschlichen. Auf Sand kann ich nicht bauen!
+it Prima di tutto… un errore si è infilato nella tua griglia. Non posso ragionare sulla sabbia!
+pt Antes de tudo… um erro entrou na sua grade. Não dá para raciocinar sobre areia!
+
+> Où ça ?
+en Where?
+es ¿Dónde?
+de Wo denn?
+it Dove?
+pt Onde?
+
+> Fouille le bloc {b}.
+en Search box {b}.
+es Registra el bloque {b}.
+de Durchsuche Block {b}.
+it Fruga nel blocco {b}.
+pt Vasculhe o bloco {b}.
+
+> Et ce n'est pas la seule…
+en And it's not the only one…
+es Y no es el único…
+de Und er ist nicht der einzige…
+it E non è l'unico…
+pt E não é o único…
+
+> Corrige pour moi
+en Fix it for me
+es Corrígelo por mí
+de Korrigier es für mich
+it Correggi per me
+pt Corrija para mim
+
+> Notes incomplètes en {cells} : je les ignore
+en Incomplete notes in {cells}: I'm ignoring them
+es Notas incompletas en {cells}: las ignoro
+de Unvollständige Notizen in {cells}: Ich ignoriere sie
+it Note incomplete in {cells}: le ignoro
+pt Notas incompletas em {cells}: vou ignorá-las
+
+> Même moi, je sèche sur celle-là. Je te souffle la case {c} ?
+en Even I'm stuck on this one. Shall I whisper cell {c} to you?
+es Hasta yo me atasco con esta. ¿Te soplo la casilla {c}?
+de Selbst ich komme hier nicht weiter. Soll ich dir Feld {c} verraten?
+it Perfino io sono bloccato. Ti suggerisco la casella {c}?
+pt Até eu empaquei nesta. Quer que eu sopre a casa {c}?
+
+> Souffle-la
+en Whisper it
+es Sóplamela
+de Verrat es mir
+it Suggeriscimela
+pt Sopre para mim
+
+> Il y a un coup tout simple qui t'attend.
+en There's a very simple move waiting for you.
+es Hay una jugada muy sencilla esperándote.
+de Ein ganz einfacher Zug wartet auf dich.
+it C'è una mossa semplicissima che ti aspetta.
+pt Tem uma jogada bem simples esperando por você.
+
+> Facile, celui-là. Ouvre l'œil !
+en An easy one. Keep your eyes open!
+es Esta es fácil. ¡Abre bien los ojos!
+de Der ist leicht. Augen auf!
+it Facile, questa. Apri gli occhi!
+pt Essa é fácil. Fique de olho!
+
+> J'ai repéré un joli coup.
+en I've spotted a nice move.
+es He visto una jugada bonita.
+de Ich habe einen schönen Zug entdeckt.
+it Ho notato una bella mossa.
+pt Encontrei uma bela jogada.
+
+> Hmm, je vois quelque chose d'intéressant…
+en Hmm, I see something interesting…
+es Mmm, veo algo interesante…
+de Hmm, ich sehe etwas Interessantes…
+it Mmm, vedo qualcosa di interessante…
+pt Hum, estou vendo algo interessante…
+
+> Accroche-toi, celui-là est coriace.
+en Hold on tight, this one's tough.
+es Agárrate, esta es dura.
+de Halt dich fest, der hier ist zäh.
+it Tieniti forte, questa è tosta.
+pt Segure firme, essa é difícil.
+
+> Coup de maître en vue. Tu es prêt ?
+en A master move ahead. Ready?
+es Jugada maestra a la vista. ¿Preparado?
+de Ein Meisterzug in Sicht. Bereit?
+it Mossa da maestro in vista. Sei pronto?
+pt Jogada de mestre à vista. Preparado?
+
+> Je vois, je joue !
+en I see it, I'll play!
+es ¡Lo veo, juego!
+de Ich seh's, ich spiele!
+it Vedo, gioco!
+pt Entendi, vou jogar!
+
+> Vas-y, je te regarde 👀
+en Go on, I'm watching 👀
+es Adelante, te miro 👀
+de Los, ich schau zu 👀
+it Vai, ti guardo 👀
+pt Vai lá, estou olhando 👀
+
+> Un indice de plus
+en One more hint
+es Una pista más
+de Noch ein Tipp
+it Un altro aiuto
+pt Mais uma dica
+
+> Montre-moi
+en Show me
+es Muéstramelo
+de Zeig es mir
+it Mostrami
+pt Mostre para mim
+
+> Ici, il faut raisonner par l'absurde.
+en Here, you need proof by contradiction.
+es Aquí hay que razonar por reducción al absurdo.
+de Hier hilft nur ein Widerspruchsbeweis.
+it Qui bisogna ragionare per assurdo.
+pt Aqui é preciso raciocinar por absurdo.
+
+> On déroule ensemble
+en Let's walk through it together
+es Lo vemos juntos
+de Gehen wir es zusammen durch
+it Lo svolgiamo insieme
+pt Vamos juntos
+
+> La technique : {tech}.
+en The technique: {tech}.
+es La técnica: {tech}.
+de Die Technik: {tech}.
+it La tecnica: {tech}.
+pt A técnica: {tech}.
+
+> Touche la case où ça se joue.
+en Tap the cell where it happens.
+es Toca la casilla donde ocurre.
+de Tippe auf das Feld, um das es geht.
+it Tocca la casella dove succede.
+pt Toque na casa onde isso acontece.
+
+> Raté !
+en Missed!
+es ¡Fallaste!
+de Daneben!
+it Sbagliato!
+pt Errou!
+
+> Pas celle-là…
+en Not that one…
+es Esa no…
+de Das nicht…
+it Non quella…
+pt Essa não…
+
+> Non non non.
+en No, no, no.
+es No, no, no.
+de Nein, nein, nein.
+it No, no, no.
+pt Não, não, não.
+
+> Quel chiffre peut-on éliminer ?
+en Which digit can we eliminate?
+es ¿Qué cifra podemos eliminar?
+de Welche Ziffer können wir streichen?
+it Quale cifra possiamo eliminare?
+pt Qual número podemos eliminar?
+
+> Non, celui-là reste.
+en No, that one stays.
+es No, esa se queda.
+de Nein, die bleibt.
+it No, quella resta.
+pt Não, esse fica.
+
+> Hmm, pas ce chiffre.
+en Hmm, not that digit.
+es Mmm, esa cifra no.
+de Hmm, nicht diese Ziffer.
+it Mmm, non questa cifra.
+pt Hum, esse número não.
+
+> Exact, c'est bien {c} ! Et quel chiffre va là ?
+en Exactly, it's {c}! And which digit goes there?
+es ¡Exacto, es {c}! ¿Y qué cifra va ahí?
+de Genau, es ist {c}! Und welche Ziffer kommt hinein?
+it Esatto, è proprio {c}! E quale cifra ci va?
+pt Exato, é {c}! E qual número vai aí?
+
+> Bravo, tout seul ou presque !
+en Well done, all by yourself, almost!
+es ¡Bravo, tú solo o casi!
+de Bravo, fast ganz allein!
+it Bravo, da solo o quasi!
+pt Muito bem, sozinho ou quase!
+
+> Parfait. Tu progresses à vue d'œil.
+en Perfect. You're improving before my eyes.
+es Perfecto. Mejoras a ojos vista.
+de Perfekt. Du wirst zusehends besser.
+it Perfetto. Migliori a vista d'occhio.
+pt Perfeito. Você evolui a olhos vistos.
+
+> Ha ! Non. Regarde bien sa ligne, sa colonne et son bloc…
+en Ha! No. Look closely at its row, column and box…
+es ¡Ja! No. Mira bien su fila, su columna y su bloque…
+de Ha! Nein. Schau dir seine Zeile, Spalte und seinen Block genau an…
+it Ah! No. Guarda bene la sua riga, la sua colonna e il suo blocco…
+pt Rá! Não. Olhe bem a linha, a coluna e o bloco dela…
+
+> Voilà ! Il fallait chercher un peu.
+en There! You just had to look a little.
+es ¡Ahí está! Había que buscar un poco.
+de Da! Man musste nur ein bisschen suchen.
+it Ecco! Bisognava cercare un po'.
+pt Pronto! Era só procurar um pouco.
+
+> {tech} ! {text}
+en {tech}! {text}
+es ¡{tech}! {text}
+de {tech}! {text}
+it {tech}! {text}
+pt {tech}! {text}
+
+> Placer le {d}
+en Place the {d}
+es Colocar el {d}
+de Die {d} setzen
+it Inserisci il {d}
+pt Colocar o {d}
+
+> Éliminer
+en Eliminate
+es Eliminar
+de Streichen
+it Elimina
+pt Eliminar
+
+> Je le fais moi-même
+en I'll do it myself
+es Lo hago yo
+de Ich mach's selbst
+it Lo faccio io
+pt Eu mesmo faço
+
+> Et de un !
+en That's one!
+es ¡Y van una!
+de Einer geschafft!
+it E uno!
+pt E lá vai uma!
+
+> Joli !
+en Nice!
+es ¡Bonito!
+de Schön!
+it Bello!
+pt Bonito!
+
+> Tu vois, c'était là.
+en See, it was right there.
+es ¿Ves? Estaba ahí.
+de Siehst du, da war es.
+it Vedi, era lì.
+pt Viu? Estava ali.
+
+> Élémentaire.
+en Elementary.
+es Elemental.
+de Elementar.
+it Elementare.
+pt Elementar.
+
+> On continue ensemble ?
+en Shall we keep going together?
+es ¿Seguimos juntos?
+de Machen wir zusammen weiter?
+it Continuiamo insieme?
+pt Vamos continuar juntos?
+
+> Coup suivant
+en Next move
+es Siguiente jugada
+de Nächster Zug
+it Mossa successiva
+pt Próxima jogada
+
+> Je reprends la main
+en I'll take it from here
+es Sigo yo
+de Ich übernehme
+it Riprendo io
+pt Deixa comigo
+
+> Alors {x}.
+en Then {x}.
+es Entonces {x}.
+de Dann {x}.
+it Allora {x}.
+pt Então {x}.
+
+> Puis {x}.
+en Next, {x}.
+es Luego {x}.
+de Danach {x}.
+it Poi {x}.
+pt Depois, {x}.
+
+> Du coup, {x}.
+en So {x}.
+es Por tanto, {x}.
+de Also {x}.
+it Quindi {x}.
+pt Com isso, {x}.
+
+> Ensuite, {x}.
+en After that, {x}.
+es Después, {x}.
+de Anschließend {x}.
+it In seguito, {x}.
+pt Em seguida, {x}.
+
+> Et alors ?
+en And then?
+es ¿Y entonces?
+de Und dann?
+it E allora?
+pt E aí?
+
+> Ensuite ▸
+en Next ▸
+es Siguiente ▸
+de Weiter ▸
+it Avanti ▸
+pt Próximo ▸
+
+> Tout voir
+en Show all
+es Verlo todo
+de Alles zeigen
+it Vedi tutto
+pt Ver tudo
+
+> Et là… {x} ! Impossible.
+en And then… {x}! Impossible.
+es Y entonces… ¡{x}! Imposible.
+de Und dann… {x}! Unmöglich.
+it E a quel punto… {x}! Impossibile.
+pt E aí… {x}! Impossível.
+
+> Donc ?
+en So?
+es ¿Y por tanto?
+de Also?
+it Quindi?
+pt Então?
+
+> Voyons ça ▸
+en Let's see ▸
+es Veamos ▸
+de Mal sehen ▸
+it Vediamo ▸
+pt Vamos ver ▸
+
+> Supposons que {c} vaille {d}. Suivons les conséquences…
+en Suppose {c} is {d}. Let's follow the consequences…
+es Supongamos que {c} vale {d}. Sigamos las consecuencias…
+de Angenommen, {c} ist {d}. Verfolgen wir die Folgen…
+it Supponiamo che {c} valga {d}. Seguiamo le conseguenze…
+pt Suponha que {c} seja {d}. Vamos seguir as consequências…
+
+> Conclusion : {c} ne peut pas valoir {d}. C'est ça, le raisonnement par l'absurde !
+en Conclusion: {c} can't be {d}. That's proof by contradiction!
+es Conclusión: {c} no puede valer {d}. ¡Eso es la reducción al absurdo!
+de Fazit: {c} kann nicht {d} sein. Das ist ein Widerspruchsbeweis!
+it Conclusione: {c} non può valere {d}. Ecco il ragionamento per assurdo!
+pt Conclusão: {c} não pode ser {d}. Isso é o raciocínio por absurdo!
+
+> Éliminer le {d}
+en Eliminate the {d}
+es Eliminar el {d}
+de Die {d} streichen
+it Elimina il {d}
+pt Eliminar o {d}
+
+> Pense à une case… et touche-la. Je ne regarde pas. 🙈
+en Think of a cell… and tap it. I'm not looking. 🙈
+es Piensa en una casilla… y tócala. No miro. 🙈
+de Denk an ein Feld… und tippe darauf. Ich schaue nicht hin. 🙈
+it Pensa a una casella… e toccala. Non guardo. 🙈
+pt Pense em uma casa… e toque nela. Não estou olhando. 🙈
+
+> Celle-là est déjà remplie, petit malin ! Une case vide, s'il te plaît.
+en That one's already filled, smarty! An empty cell, please.
+es ¡Esa ya está llena, listillo! Una casilla vacía, por favor.
+de Das ist schon ausgefüllt, du Schlaumeier! Ein leeres Feld, bitte.
+it Quella è già piena, furbetto! Una casella vuota, per favore.
+pt Essa já está preenchida, espertinho! Uma casa vazia, por favor.
+
+> Et quel chiffre vois-tu en {c} ?
+en And which digit do you see in {c}?
+es ¿Y qué cifra ves en {c}?
+de Und welche Ziffer siehst du in {c}?
+it E quale cifra vedi in {c}?
+pt E qual número você vê em {c}?
+
+> Hmm… laisse-moi réfléchir
+en Hmm… let me think
+es Mmm… déjame pensar
+de Hmm… lass mich nachdenken
+it Mmm… fammi pensare
+pt Hum… deixe-me pensar
+
+> Je consulte les astres
+en Consulting the stars
+es Consulto a los astros
+de Ich befrage die Sterne
+it Consulto gli astri
+pt Consultando os astros
+
+> Je calcule toutes les possibilités
+en Calculating every possibility
+es Calculo todas las posibilidades
+de Ich berechne alle Möglichkeiten
+it Calcolo tutte le possibilità
+pt Calculando todas as possibilidades
+
+> Ha ha ! Impossible : {x}. Tu me fais marcher ?
+en Ha ha! Impossible: {x}. Are you pulling my leg?
+es ¡Ja, ja! Imposible: {x}. ¿Me tomas el pelo?
+de Ha ha! Unmöglich: {x}. Willst du mich auf den Arm nehmen?
+it Ah ah! Impossibile: {x}. Mi prendi in giro?
+pt Rá, rá! Impossível: {x}. Está brincando comigo?
+
+> Une autre idée
+en Another idea
+es Otra idea
+de Eine andere Idee
+it Un'altra idea
+pt Outra ideia
+
+> Je l'ai ! Ton idée est fausse… et je peux le prouver en {n} coups.
+en Got it! Your idea is wrong… and I can prove it in {n} moves.
+es ¡Lo tengo! Tu idea es falsa… y puedo demostrarlo en {n} jugadas.
+de Hab's! Deine Idee ist falsch… und ich kann es in {n} Zügen beweisen.
+it Ce l'ho! La tua idea è sbagliata… e posso dimostrarlo in {n} mosse.
+pt Achei! Sua ideia está errada… e posso provar em {n} jogadas.
+
+> Je l'ai ! Ton idée est fausse… et je peux le prouver en un coup.
+en Got it! Your idea is wrong… and I can prove it in one move.
+es ¡Lo tengo! Tu idea es falsa… y puedo demostrarlo en una jugada.
+de Hab's! Deine Idee ist falsch… und ich kann es in einem Zug beweisen.
+it Ce l'ho! La tua idea è sbagliata… e posso dimostrarlo in una mossa.
+pt Achei! Sua ideia está errada… e posso provar em uma jogada.
+
+> Prouve-le
+en Prove it
+es Demuéstralo
+de Beweis es
+it Dimostralo
+pt Prove
+
+> Je cherche pourquoi
+en I'll work out why
+es Busco el porqué
+de Ich suche den Grund
+it Cerco il perché
+pt Vou descobrir o porquê
+
+> Toutes les autres options de cette case mènent à l'absurde. C'est forcément {d}.
+en Every other option for this cell leads to a contradiction. It has to be {d}.
+es Todas las demás opciones de esta casilla llevan al absurdo. Tiene que ser {d}.
+de Alle anderen Möglichkeiten für dieses Feld führen zum Widerspruch. Es muss {d} sein.
+it Tutte le altre opzioni di questa casella portano all'assurdo. Deve essere {d}.
+pt Todas as outras opções desta casa levam ao absurdo. Só pode ser {d}.
+
+> C'est démontrable : {x}
+en It can be proven: {x}
+es Se puede demostrar: {x}
+de Das lässt sich beweisen: {x}
+it Si può dimostrare: {x}
+pt Dá para provar: {x}
+
+> Je le place
+en I'll place it
+es Lo coloco
+de Ich setze sie
+it La inserisco
+pt Vou colocar
+
+> Et voilà le travail !
+en And there you have it!
+es ¡Y listo!
+de Und fertig ist die Arbeit!
+it Ed ecco fatto!
+pt E está feito!
+
+> Montre une preuve
+en Show a proof
+es Muestra una prueba
+de Zeig einen Beweis
+it Mostra una prova
+pt Mostre uma prova
+
+> Excellente intuition !
+en Excellent intuition!
+es ¡Excelente intuición!
+de Ausgezeichnete Intuition!
+it Ottima intuizione!
+pt Excelente intuição!
+
+> Bien vu, je n'aurais pas dit mieux.
+en Well spotted, I couldn't have said it better.
+es Bien visto, no lo habría dicho mejor.
+de Gut erkannt, besser hätte ich es nicht sagen können.
+it Ben visto, non avrei saputo dirlo meglio.
+pt Bem visto, eu não teria dito melhor.
+
+> Ni vrai ni faux avec de simples déductions… C'est un pari ! Je ne peux rien prouver pour l'instant.
+en Neither true nor false with simple deductions… It's a gamble! I can't prove anything yet.
+es Ni verdadera ni falsa con deducciones simples… ¡Es una apuesta! Por ahora no puedo demostrar nada.
+de Mit einfachen Schlüssen weder wahr noch falsch… Das ist eine Wette! Noch kann ich nichts beweisen.
+it Né vera né falsa con semplici deduzioni… È una scommessa! Per ora non posso dimostrare nulla.
+pt Nem verdadeira nem falsa com deduções simples… É uma aposta! Ainda não consigo provar nada.
+
+> Je la joue en hypothèse
+en I'll play it as a guess
+es La juego como hipótesis
+de Ich spiele sie als Hypothese
+it La gioco come ipotesi
+pt Vou jogá-la como hipótese
+
+> Ton intuition, Sensei ?
+en Your intuition, Sensei?
+es ¿Tu intuición, Sensei?
+de Deine Intuition, Sensei?
+it La tua intuizione, Sensei?
+pt Sua intuição, Sensei?
+
+> Mon petit doigt me dit… fonce. Mais je ne t'ai rien dit. 🤫
+en A little bird tells me… go for it. But you didn't hear it from me. 🤫
+es Un pajarito me dice… adelante. Pero yo no te he dicho nada. 🤫
+de Mein kleiner Finger sagt mir… nur zu. Aber von mir weißt du das nicht. 🤫
+it Me lo dice il mio mignolo… vai. Ma io non ti ho detto niente. 🤫
+pt Um passarinho me contou… vá em frente. Mas eu não disse nada. 🤫
+
+> Mon petit doigt me dit… méfie-toi de celle-là.
+en A little bird tells me… be wary of this one.
+es Un pajarito me dice… desconfía de esta.
+de Mein kleiner Finger sagt mir… sei vorsichtig mit dieser.
+it Me lo dice il mio mignolo… diffida di questa.
+pt Um passarinho me contou… desconfie dessa.
+
+> Une hypothèse est déjà en cours
+en A guess is already in progress
+es Ya hay una hipótesis en curso
+de Es läuft bereits eine Hypothese
+it C'è già un'ipotesi in corso
+pt Já existe uma hipótese em andamento
+
+> Mode hypothèse ! Tes prochains chiffres sont des paris. Je surveille…
+en Guess mode! Your next digits are bets. I'm watching…
+es ¡Modo hipótesis! Tus próximas cifras son apuestas. Te vigilo…
+de Hypothesenmodus! Deine nächsten Ziffern sind Wetten. Ich passe auf…
+it Modalità ipotesi! Le tue prossime cifre sono scommesse. Sorveglio…
+pt Modo hipótese! Seus próximos números são apostas. Estou de olho…
+
+> Hypothèse validée… mais {n} chiffre ne tient pas.
+en Guess confirmed… but {n} digit doesn't hold.
+es Hipótesis validada… pero {n} cifra no se sostiene.
+de Hypothese bestätigt… aber {n} Ziffer hält nicht.
+it Ipotesi convalidata… ma {n} cifra non regge.
+pt Hipótese validada… mas {n} número não se sustenta.
+
+> Hypothèse validée… mais {n} chiffres ne tiennent pas.
+en Guess confirmed… but {n} digits don't hold.
+es Hipótesis validada… pero {n} cifras no se sostienen.
+de Hypothese bestätigt… aber {n} Ziffern halten nicht.
+it Ipotesi convalidata… ma {n} cifre non reggono.
+pt Hipótese validada… mas {n} números não se sustentam.
+
+> Hypothèse validée. Audacieux !
+en Guess confirmed. Bold!
+es Hipótesis validada. ¡Audaz!
+de Hypothese bestätigt. Mutig!
+it Ipotesi convalidata. Audace!
+pt Hipótese validada. Ousado!
+
+> Retour au point de départ, et le {d} est rayé de {c}. Bien joué !
+en Back to the start, and the {d} is crossed out of {c}. Well played!
+es De vuelta al principio, y el {d} queda tachado de {c}. ¡Bien jugado!
+de Zurück zum Ausgangspunkt, und die {d} ist aus {c} gestrichen. Gut gespielt!
+it Ritorno al punto di partenza, e il {d} è cancellato da {c}. Ben giocato!
+pt De volta ao início, e o {d} foi riscado de {c}. Boa jogada!
+
+> Hypothèse abandonnée. On repart du dernier point sûr.
+en Guess dropped. Back to the last safe point.
+es Hipótesis abandonada. Volvemos al último punto seguro.
+de Hypothese verworfen. Zurück zum letzten sicheren Punkt.
+it Ipotesi abbandonata. Si riparte dall'ultimo punto sicuro.
+pt Hipótese abandonada. Voltamos ao último ponto seguro.
+
+> Voyons où mène ton hypothèse…
+en Let's see where your guess leads…
+es Veamos adónde lleva tu hipótesis…
+de Mal sehen, wohin deine Hypothese führt…
+it Vediamo dove porta la tua ipotesi…
+pt Vamos ver aonde sua hipótese leva…
+
+> Revenir et rayer le {d}
+en Go back and cross out the {d}
+es Volver y tachar el {d}
+de Zurück und die {d} streichen
+it Torna indietro e cancella il {d}
+pt Voltar e riscar o {d}
+
+> Abandonner l'hypothèse
+en Drop the guess
+es Abandonar la hipótesis
+de Hypothese verwerfen
+it Abbandona l'ipotesi
+pt Abandonar a hipótese
+
+> C'est déjà cassé : {x} !
+en It's already broken: {x}!
+es Ya está roto: ¡{x}!
+de Schon kaputt: {x}!
+it È già rotto: {x}!
+pt Já quebrou: {x}!
+
+> Continue comme ça et tu fonces dans le mur. En {n} coup forcé, {x}.
+en Keep going like this and you'll hit a wall. In {n} forced move, {x}.
+es Si sigues así, te darás contra la pared. En {n} jugada forzada, {x}.
+de Mach so weiter und du läufst gegen die Wand. Nach {n} erzwungenem Zug: {x}.
+it Continua così e vai a sbattere. In {n} mossa forzata, {x}.
+pt Continue assim e vai bater no muro. Em {n} jogada forçada, {x}.
+
+> Continue comme ça et tu fonces dans le mur. En {n} coups forcés, {x}.
+en Keep going like this and you'll hit a wall. In {n} forced moves, {x}.
+es Si sigues así, te darás contra la pared. En {n} jugadas forzadas, {x}.
+de Mach so weiter und du läufst gegen die Wand. Nach {n} erzwungenen Zügen: {x}.
+it Continua così e vai a sbattere. In {n} mosse forzate, {x}.
+pt Continue assim e vai bater no muro. Em {n} jogadas forçadas, {x}.
+
+> Partons de ta position actuelle, sans rien inventer.
+en Let's start from your current position, inventing nothing.
+es Partamos de tu posición actual, sin inventar nada.
+de Gehen wir von deiner jetzigen Stellung aus, ohne etwas zu erfinden.
+it Partiamo dalla tua posizione attuale, senza inventare nulla.
+pt Vamos partir da sua posição atual, sem inventar nada.
+
+> Ton hypothèse mène à une impasse : elle est fausse.
+en Your guess leads to a dead end: it's wrong.
+es Tu hipótesis lleva a un callejón sin salida: es falsa.
+de Deine Hypothese führt in eine Sackgasse: Sie ist falsch.
+it La tua ipotesi porta a un vicolo cieco: è sbagliata.
+pt Sua hipótese leva a um beco sem saída: ela está errada.
+
+> Le {d} de {c} peut être rayé.
+en The {d} in {c} can be crossed out.
+es El {d} de {c} se puede tachar.
+de Die {d} in {c} kann gestrichen werden.
+it Il {d} di {c} può essere cancellato.
+pt O {d} de {c} pode ser riscado.
+
+> Je regarde encore
+en I'll keep looking
+es Sigo mirando
+de Ich schaue noch
+it Guardo ancora
+pt Vou olhar mais
+
+> Je veux le voir seul
+en I want to see it myself
+es Quiero verlo yo solo
+de Ich will es selbst sehen
+it Voglio vederlo da solo
+pt Quero ver sozinho
+
+> Ton hypothèse mène jusqu'au bout sans accroc. Valide-la !
+en Your guess goes all the way without a hitch. Confirm it!
+es Tu hipótesis llega hasta el final sin tropiezos. ¡Valídala!
+de Deine Hypothese geht glatt bis zum Ende durch. Bestätige sie!
+it La tua ipotesi arriva fino in fondo senza intoppi. Convalidala!
+pt Sua hipótese vai até o fim sem tropeços. Valide-a!
+
+> Valider
+en Confirm
+es Validar
+de Bestätigen
+it Convalida
+pt Validar
+
+> Rien ne cloche pour l'instant. Ni prouvée, ni réfutée : il va falloir pousser plus loin.
+en Nothing's wrong so far. Neither proven nor disproven: you'll have to push further.
+es Por ahora nada falla. Ni probada ni refutada: habrá que ir más lejos.
+de Bisher passt alles. Weder bewiesen noch widerlegt: Du musst weitermachen.
+it Per ora non c'è niente che non va. Né dimostrata né confutata: bisognerà spingersi oltre.
+pt Nada de errado por enquanto. Nem provada, nem refutada: vai ser preciso ir mais longe.
+
+> Ton intuition ?
+en Your intuition?
+es ¿Tu intuición?
+de Deine Intuition?
+it La tua intuizione?
+pt Sua intuição?
+
+> Mon flair dit : tu es sur la bonne piste. Continue !
+en My nose says: you're on the right track. Keep going!
+es Mi olfato dice: vas por buen camino. ¡Sigue!
+de Mein Riecher sagt: Du bist auf der richtigen Spur. Weiter so!
+it Il mio fiuto dice: sei sulla pista giusta. Continua!
+pt Meu faro diz: você está no caminho certo. Continue!
+
+> Mon flair dit : quelque chose cloche dans tes paris…
+en My nose says: something's off in your bets…
+es Mi olfato dice: algo falla en tus apuestas…
+de Mein Riecher sagt: Irgendetwas stimmt mit deinen Wetten nicht…
+it Il mio fiuto dice: qualcosa non va nelle tue scommesse…
+pt Meu faro diz: tem algo errado nas suas apostas…
+
+> Je continue
+en I'll carry on
+es Sigo
+de Ich mache weiter
+it Continuo
+pt Vou continuar
+
+> Boum ! {x}.
+en Boom! {x}.
+es ¡Bum! {x}.
+de Bumm! {x}.
+it Bum! {x}.
+pt Bum! {x}.
+
+> Ton hypothèse {c} = {d} ne tient pas !
+en Your guess {c} = {d} doesn't hold!
+es ¡Tu hipótesis {c} = {d} no se sostiene!
+de Deine Hypothese {c} = {d} hält nicht!
+it La tua ipotesi {c} = {d} non regge!
+pt Sua hipótese {c} = {d} não se sustenta!
+
+> Ton hypothèse ne tient pas !
+en Your guess doesn't hold!
+es ¡Tu hipótesis no se sostiene!
+de Deine Hypothese hält nicht!
+it La tua ipotesi non regge!
+pt Sua hipótese não se sustenta!
+
+> Je regarde d'abord
+en I'll look first
+es Primero miro
+de Ich schaue erst
+it Prima guardo
+pt Vou olhar primeiro
+
+> Respire… tu veux un coup de main ?
+en Breathe… want a hand?
+es Respira… ¿quieres una mano?
+de Atme durch… brauchst du Hilfe?
+it Respira… vuoi una mano?
+pt Respire… quer uma ajuda?
+
+> Aïe, aïe. Tape sur moi si tu bloques.
+en Ouch, ouch. Tap me if you're stuck.
+es Ay, ay. Tócame si te atascas.
+de Autsch. Tipp mich an, wenn du feststeckst.
+it Ahi, ahi. Toccami se sei bloccato.
+pt Ai, ai. Toque em mim se travar.
+
+> Tu sèches ? Je suis là si besoin.
+en Stuck? I'm here if you need me.
+es ¿Atascado? Estoy aquí si me necesitas.
+de Kommst du nicht weiter? Ich bin da, wenn du mich brauchst.
+it Sei bloccato? Sono qui se ti serve.
+pt Travou? Estou aqui se precisar.
+
+> Une grille papier ? Voyons si elle me résiste… Niveau {diff}, d'après moi.
+en A paper puzzle? Let's see if it can resist me… {diff} level, if you ask me.
+es ¿Un sudoku de papel? A ver si se me resiste… Nivel {diff}, según yo.
+de Ein Papierrätsel? Mal sehen, ob es mir standhält… Stufe {diff}, würde ich sagen.
+it Una griglia di carta? Vediamo se mi resiste… Livello {diff}, secondo me.
+pt Uma grade de papel? Vamos ver se ela me resiste… Nível {diff}, na minha opinião.

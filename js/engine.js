@@ -162,49 +162,60 @@
   }
 
   /* ---------- Noms en français ---------- */
-  function cellName(g, c) { return 'L' + (g.rowOf[c] + 1) + 'C' + (g.colOf[c] + 1); }
-  function unitName(u) {
-    if (u.type === 'row') return 'la ligne ' + (u.idx + 1);
-    if (u.type === 'col') return 'la colonne ' + (u.idx + 1);
-    return 'le bloc ' + (u.idx + 1);
+  /* Textes : traduits par I18N (js/i18n.js) quand il est chargé, sinon en français. */
+  function t(s, v) {
+    if (root.I18N) return root.I18N.t(s, v);
+    return v ? s.replace(/\{(\w+)\}/g, (m, k) => (v[k] != null ? v[k] : m)) : s;
   }
-  function listNames(g, cells) {
-    const names = cells.map((c) => cellName(g, c));
-    if (names.length <= 1) return names.join('');
-    return names.slice(0, -1).join(', ') + ' et ' + names[names.length - 1];
+  function cellName(g, c) { return t('L{r}C{c}', { r: g.rowOf[c] + 1, c: g.colOf[c] + 1 }); }
+  // Trois formes par zone pour respecter la grammaire de chaque langue : {u} « la ligne 3 », {uIn} « dans la ligne 3 », {uOf} « de la ligne 3 ».
+  const UNIT_FORMS = {
+    row: () => [t('la ligne {n}'), t('dans la ligne {n}'), t('de la ligne {n}')],
+    col: () => [t('la colonne {n}'), t('dans la colonne {n}'), t('de la colonne {n}')],
+    box: () => [t('le bloc {n}'), t('dans le bloc {n}'), t('du bloc {n}')],
+  };
+  function unitName(u, form) {
+    const f = UNIT_FORMS[u.type]()[form === 'in' ? 1 : form === 'of' ? 2 : 0];
+    return f.replace('{n}', u.idx + 1);
   }
-  function listDigits(ds) {
-    if (ds.length <= 1) return ds.join('');
-    return ds.slice(0, -1).join(', ') + ' et ' + ds[ds.length - 1];
+  function unitVars(u, p) {
+    p = p || 'u';
+    return { [p]: unitName(u), [p + 'In']: unitName(u, 'in'), [p + 'Of']: unitName(u, 'of') };
   }
+  function joinAnd(items) {
+    if (items.length <= 1) return items.join('');
+    return t('{a} et {b}', { a: items.slice(0, -1).join(', '), b: items[items.length - 1] });
+  }
+  function listNames(g, cells) { return joinAnd(cells.map((c) => cellName(g, c))); }
+  function listDigits(ds) { return joinAnd(ds.map(String)); }
   function elimText(g, elim) {
     // regroupe par chiffre : « le 7 de L1C2 et L1C5 »
     const byD = {};
     elim.forEach(([c, d]) => { (byD[d] = byD[d] || []).push(c); });
-    return Object.keys(byD).map((d) => 'le ' + d + ' de ' + listNames(g, byD[d])).join(' ; ');
+    return Object.keys(byD).map((d) => t('le {d} de {cells}', { d, cells: listNames(g, byD[d]) })).join(' ; ');
   }
 
   /* ---------- Catalogue des techniques ---------- */
   const TECHS = {
-    hiddenSingle: { name: 'Singleton caché', level: 0 },
-    nakedSingle: { name: 'Singleton nu', level: 0 },
-    pointing: { name: 'Paire pointante', level: 2 },
-    claiming: { name: 'Réduction bloc/ligne', level: 2 },
-    nakedPair: { name: 'Paire nue', level: 2 },
-    hiddenPair: { name: 'Paire cachée', level: 2 },
-    nakedTriple: { name: 'Triplet nu', level: 3 },
-    hiddenTriple: { name: 'Triplet caché', level: 3 },
+    hiddenSingle: { name: t('Singleton caché'), level: 0 },
+    nakedSingle: { name: t('Singleton nu'), level: 0 },
+    pointing: { name: t('Paire pointante'), level: 2 },
+    claiming: { name: t('Réduction bloc/ligne'), level: 2 },
+    nakedPair: { name: t('Paire nue'), level: 2 },
+    hiddenPair: { name: t('Paire cachée'), level: 2 },
+    nakedTriple: { name: t('Triplet nu'), level: 3 },
+    hiddenTriple: { name: t('Triplet caché'), level: 3 },
     xWing: { name: 'X-Wing', level: 4 },
     xyWing: { name: 'XY-Wing', level: 4 },
     swordfish: { name: 'Swordfish', level: 5 },
     xyzWing: { name: 'XYZ-Wing', level: 5 },
-    contradiction: { name: 'Raisonnement par l\'absurde', level: 5 },
+    contradiction: { name: t('Raisonnement par l\'absurde'), level: 5 },
   };
   const TECH_ORDER = ['hiddenSingle', 'nakedSingle', 'pointing', 'claiming', 'nakedPair', 'hiddenPair',
     'nakedTriple', 'hiddenTriple', 'xWing', 'xyWing', 'swordfish', 'xyzWing', 'contradiction'];
   // La notation des grilles n'utilise pas l'absurde (réservé au coach et à l'académie).
   const GRADE_ORDER = TECH_ORDER.filter((t) => t !== 'contradiction');
-  const DIFFS = ['Débutant', 'Facile', 'Moyen', 'Difficile', 'Expert', 'Diabolique'];
+  const DIFFS = [t('Débutant'), t('Facile'), t('Moyen'), t('Difficile'), t('Expert'), t('Diabolique')];
   const MAX_DIFF = { 4: 1, 6: 3, 8: 3, 9: 5, 10: 3, 12: 3, 15: 2, 16: 2 };
 
   /* ---------- État logique ---------- */
@@ -261,10 +272,10 @@
         if (placed || cnt !== 1) continue;
         return mk('hiddenSingle', {
           place: [pos, d], digits: [d], units: [u], pattern: [pos],
-          hint1: 'Regarde ' + unitName(u) + '.',
-          hint2: 'Un chiffre n\'a qu\'une seule place possible dans ' + unitName(u) + '.',
-          text: 'Dans ' + unitName(u) + ', le ' + d + ' ne peut aller qu\'en ' + cellName(g, pos) +
-            ' : toutes les autres cases sont exclues par un ' + d + ' déjà présent sur leur ligne, leur colonne ou leur bloc.',
+          hint1: t('Regarde {u}.', unitVars(u)),
+          hint2: t('Un chiffre n\'a qu\'une seule place possible {uIn}.', unitVars(u)),
+          text: t('{uIn}, le {d} ne peut aller qu\'en {c} : toutes les autres cases sont exclues par un {d} déjà présent sur leur ligne, leur colonne ou leur bloc.',
+            Object.assign(unitVars(u), { d, c: cellName(g, pos) })),
         });
       }
     }
@@ -278,10 +289,9 @@
         return mk('nakedSingle', {
           place: [c, d], digits: [d], pattern: [c],
           units: [g.units[g.boxOf[c]]],
-          hint1: 'Regarde la case ' + cellName(g, c) + '.',
-          hint2: 'Une case n\'a plus qu\'un seul candidat possible.',
-          text: 'La case ' + cellName(g, c) + ' n\'a plus qu\'un seul candidat : ' + d +
-            '. Tous les autres chiffres sont exclus par sa ligne, sa colonne ou son bloc.',
+          hint1: t('Regarde la case {c}.', { c: cellName(g, c) }),
+          hint2: t('Une case n\'a plus qu\'un seul candidat possible.'),
+          text: t('La case {c} n\'a plus qu\'un seul candidat : {d}. Tous les autres chiffres sont exclus par sa ligne, sa colonne ou son bloc.', { c: cellName(g, c), d }),
         });
       }
     }
@@ -309,10 +319,11 @@
         const ds = digitsOf(uni);
         res = mk(tech, {
           elim, pattern: set, digits: ds, units: [u],
-          hint1: 'Regarde ' + unitName(u) + '.',
-          hint2: 'Cherche ' + (k === 2 ? 'deux cases' : 'trois cases') + ' de ' + unitName(u) + ' qui se partagent exactement ' + k + ' candidats.',
-          text: 'Dans ' + unitName(u) + ', les cases ' + listNames(g, set) + ' ne peuvent contenir que ' + listDigits(ds) +
-            '. Ces ' + k + ' chiffres leur sont donc réservés : on élimine ' + elimText(g, elim) + '.',
+          hint1: t('Regarde {u}.', unitVars(u)),
+          hint2: k === 2 ? t('Cherche deux cases {uOf} qui se partagent exactement deux candidats.', unitVars(u))
+            : t('Cherche trois cases {uOf} qui se partagent exactement trois candidats.', unitVars(u)),
+          text: t('{uIn}, les cases {cells} ne peuvent contenir que {digits}. Ces {k} chiffres leur sont donc réservés : on élimine {elim}.',
+            Object.assign(unitVars(u), { cells: listNames(g, set), digits: listDigits(ds), k, elim: elimText(g, elim) })),
         });
         return true;
       });
@@ -345,10 +356,10 @@
         cellSet.sort((a, b) => a - b);
         res = mk(tech, {
           elim, pattern: cellSet, digits: ds, units: [u],
-          hint1: 'Regarde ' + unitName(u) + '.',
-          hint2: 'Dans ' + unitName(u) + ', ' + k + ' chiffres ne peuvent aller que dans les mêmes ' + k + ' cases.',
-          text: 'Dans ' + unitName(u) + ', les chiffres ' + listDigits(ds) + ' ne peuvent aller que dans ' + listNames(g, cellSet) +
-            '. Ces cases leur sont réservées : on élimine leurs autres candidats (' + elimText(g, elim) + ').',
+          hint1: t('Regarde {u}.', unitVars(u)),
+          hint2: t('{uIn}, {k} chiffres ne peuvent aller que dans les mêmes {k} cases.', Object.assign(unitVars(u), { k })),
+          text: t('{uIn}, les chiffres {digits} ne peuvent aller que dans {cells}. Ces cases leur sont réservées : on élimine leurs autres candidats ({elim}).',
+            Object.assign(unitVars(u), { digits: listDigits(ds), cells: listNames(g, cellSet), elim: elimText(g, elim) })),
         });
         return true;
       });
@@ -377,11 +388,13 @@
           const bu = g.units[b];
           return mk('pointing', {
             elim, pattern: p, digits: [d], units: [bu, lu],
-            hint1: 'Regarde le bloc ' + (b + 1) + '.',
-            hint2: 'Dans le bloc ' + (b + 1) + ', un chiffre est cantonné à une seule ' + (kind === 'row' ? 'ligne' : 'colonne') + '.',
-            text: 'Dans le bloc ' + (b + 1) + ', le ' + d + ' ne peut se trouver que sur ' + unitName(lu) + ' (' + listNames(g, p) +
-              '). Le ' + d + ' de ' + unitName(lu) + ' sera donc dans ce bloc : on l\'élimine du reste de la ' + (kind === 'row' ? 'ligne' : 'colonne') +
-              ' (' + listNames(g, elim.map((e) => e[0])) + ').',
+            hint1: t('Regarde le bloc {b}.', { b: b + 1 }),
+            hint2: kind === 'row' ? t('Dans le bloc {b}, un chiffre est cantonné à une seule ligne.', { b: b + 1 })
+              : t('Dans le bloc {b}, un chiffre est cantonné à une seule colonne.', { b: b + 1 }),
+            text: t(kind === 'row'
+              ? 'Dans le bloc {b}, le {d} ne peut se trouver que sur {l} ({cells}). Le {d} {lOf} sera donc dans ce bloc : on l\'élimine du reste de la ligne ({elim}).'
+              : 'Dans le bloc {b}, le {d} ne peut se trouver que sur {l} ({cells}). Le {d} {lOf} sera donc dans ce bloc : on l\'élimine du reste de la colonne ({elim}).',
+            Object.assign(unitVars(lu, 'l'), { b: b + 1, d, cells: listNames(g, p), elim: listNames(g, elim.map((e) => e[0])) })),
           });
         }
       }
@@ -404,11 +417,12 @@
           const lu = g.units.find((u) => u.type === kind && u.idx === i);
           return mk('claiming', {
             elim, pattern: p, digits: [d], units: [lu, g.units[b]],
-            hint1: 'Regarde ' + unitName(lu) + '.',
-            hint2: 'Sur ' + unitName(lu) + ', un chiffre est cantonné à un seul bloc.',
-            text: 'Sur ' + unitName(lu) + ', le ' + d + ' ne peut se trouver que dans le bloc ' + (b + 1) + ' (' + listNames(g, p) +
-              '). Le ' + d + ' de ce bloc sera donc sur cette ' + (kind === 'row' ? 'ligne' : 'colonne') +
-              ' : on l\'élimine des autres cases du bloc (' + listNames(g, elim.map((e) => e[0])) + ').',
+            hint1: t('Regarde {u}.', unitVars(lu)),
+            hint2: t('Sur {u}, un chiffre est cantonné à un seul bloc.', unitVars(lu)),
+            text: t(kind === 'row'
+              ? 'Sur {u}, le {d} ne peut se trouver que dans le bloc {b} ({cells}). Le {d} de ce bloc sera donc sur cette ligne : on l\'élimine des autres cases du bloc ({elim}).'
+              : 'Sur {u}, le {d} ne peut se trouver que dans le bloc {b} ({cells}). Le {d} de ce bloc sera donc sur cette colonne : on l\'élimine des autres cases du bloc ({elim}).',
+            Object.assign(unitVars(lu), { d, b: b + 1, cells: listNames(g, p), elim: listNames(g, elim.map((e) => e[0])) })),
           });
         }
       }
@@ -445,18 +459,17 @@
           if (!elim.length) return;
           const pattern = [];
           set.forEach((l) => l.p.forEach((c) => pattern.push(c)));
-          const word = kind === 'row' ? 'lignes' : 'colonnes';
-          const other = kind === 'row' ? 'colonnes' : 'lignes';
           const bNames = baseIdx.map((i) => i + 1).sort((a, b) => a - b);
           const cNames = crossSet.map((i) => i + 1).sort((a, b) => a - b);
+          const V = { d, bl: listDigits(bNames), cl: listDigits(cNames), tech: TECHS[tech].name, elim: elimText(g, elim) };
           res = mk(tech, {
             elim, pattern, digits: [d],
             units: baseIdx.map((i) => g.units.find((u) => u.type === kind && u.idx === i)),
-            hint1: 'Regarde les ' + word + ' ' + listDigits(bNames) + '.',
-            hint2: 'Cherche un ' + TECHS[tech].name + ' sur les ' + d + '.',
-            text: 'Sur les ' + word + ' ' + listDigits(bNames) + ', le ' + d + ' n\'est possible que dans les ' + other + ' ' + listDigits(cNames) +
-              '. Quelle que soit la répartition, ces ' + other + ' recevront leur ' + d + ' sur ces ' + word +
-              ' : on élimine ' + elimText(g, elim) + '.',
+            hint1: kind === 'row' ? t('Regarde les lignes {bl}.', V) : t('Regarde les colonnes {bl}.', V),
+            hint2: t('Cherche un {tech} sur les {d}.', V),
+            text: kind === 'row'
+              ? t('Sur les lignes {bl}, le {d} n\'est possible que dans les colonnes {cl}. Quelle que soit la répartition, ces colonnes recevront leur {d} sur ces lignes : on élimine {elim}.', V)
+              : t('Sur les colonnes {bl}, le {d} n\'est possible que dans les lignes {cl}. Quelle que soit la répartition, ces lignes recevront leur {d} sur ces colonnes : on élimine {elim}.', V),
           });
           return true;
         });
@@ -490,11 +503,10 @@
         const [x, y] = digitsOf(pm);
         return mk('xyWing', {
           elim, pattern: [pv, a, b], digits: [x, y, z],
-          hint1: 'Concentre-toi sur les cases à deux candidats autour de ' + cellName(g, pv) + '.',
-          hint2: 'Cherche un XY-Wing pivotant sur ' + cellName(g, pv) + '.',
-          text: 'Le pivot ' + cellName(g, pv) + ' vaut ' + x + ' ou ' + y + '. Ses deux ailes ' + cellName(g, a) + ' et ' + cellName(g, b) +
-            ' contiennent chacune un de ces chiffres et le ' + z + '. Dans tous les cas, l\'une des deux ailes vaudra ' + z +
-            ' : toute case qui voit les deux ailes ne peut pas être ' + z + '. On élimine ' + elimText(g, elim) + '.',
+          hint1: t('Concentre-toi sur les cases à deux candidats autour de {p}.', { p: cellName(g, pv) }),
+          hint2: t('Cherche un XY-Wing pivotant sur {p}.', { p: cellName(g, pv) }),
+          text: t('Le pivot {p} vaut {x} ou {y}. Ses deux ailes {a} et {b} contiennent chacune un de ces chiffres et le {z}. Dans tous les cas, l\'une des deux ailes vaudra {z} : toute case qui voit les deux ailes ne peut pas être {z}. On élimine {elim}.',
+            { p: cellName(g, pv), x, y, a: cellName(g, a), b: cellName(g, b), z, elim: elimText(g, elim) }),
         });
       }
     }
@@ -522,11 +534,10 @@
         if (!elim.length) continue;
         return mk('xyzWing', {
           elim, pattern: [pv, a, b], digits: digitsOf(pm),
-          hint1: 'Regarde la case à trois candidats ' + cellName(g, pv) + ' et ses voisines.',
-          hint2: 'Cherche un XYZ-Wing pivotant sur ' + cellName(g, pv) + '.',
-          text: 'Le pivot ' + cellName(g, pv) + ' (' + listDigits(digitsOf(pm)) + ') et ses ailes ' + cellName(g, a) + ' et ' + cellName(g, b) +
-            ' contiennent tous le ' + z + ', et l\'un des trois vaudra forcément ' + z +
-            '. Une case qui voit les trois ne peut donc pas être ' + z + ' : on élimine ' + elimText(g, elim) + '.',
+          hint1: t('Regarde la case à trois candidats {p} et ses voisines.', { p: cellName(g, pv) }),
+          hint2: t('Cherche un XYZ-Wing pivotant sur {p}.', { p: cellName(g, pv) }),
+          text: t('Le pivot {p} ({digits}) et ses ailes {a} et {b} contiennent tous le {z}, et l\'un des trois vaudra forcément {z}. Une case qui voit les trois ne peut donc pas être {z} : on élimine {elim}.',
+            { p: cellName(g, pv), digits: listDigits(digitsOf(pm)), a: cellName(g, a), b: cellName(g, b), z, elim: elimText(g, elim) }),
         });
       }
     }
@@ -555,12 +566,13 @@
     return null;
   }
   function contraText(g, k) {
-    if (k.kind === 'cell') return 'la case ' + cellName(g, k.cell) + ' n\'a plus aucun candidat';
-    if (k.kind === 'dup') return 'il y a deux ' + k.digit + ' dans ' + unitName(k.unit);
-    return 'le ' + k.digit + ' n\'a plus aucune place dans ' + unitName(k.unit);
+    if (k.kind === 'cell') return t('la case {c} n\'a plus aucun candidat', { c: cellName(g, k.cell) });
+    if (k.kind === 'dup') return t('il y a deux {d} {uIn}', Object.assign(unitVars(k.unit), { d: k.digit }));
+    return t('le {d} n\'a plus aucune place {uIn}', Object.assign(unitVars(k.unit), { d: k.digit }));
   }
   function chainLink(g, l) {
-    return cellName(g, l.c) + ' = ' + l.d + (l.why === 'nakedSingle' ? ' (dernier candidat)' : ' (seule place dans ' + unitName(l.unit) + ')');
+    const v = Object.assign(l.unit ? unitVars(l.unit) : {}, { c: cellName(g, l.c), d: l.d });
+    return l.why === 'nakedSingle' ? t('{c} = {d} (dernier candidat)', v) : t('{c} = {d} (seule place {uIn})', v);
   }
   function cloneState(st) { return { g: st.g, vals: Int8Array.from(st.vals), cands: Int32Array.from(st.cands) }; }
   function placeIn(st, c, d) { applyStep(st, { place: [c, d] }); }
@@ -579,14 +591,15 @@
   }
   function absurdStep(g, c, d, chain, contra) {
     const links = chain.map((l) => chainLink(g, l));
-    const text = 'Supposons ' + cellName(g, c) + ' = ' + d + '. ' +
-      (links.length ? 'Alors ' + links.join(', puis ') + '. ' : '') +
-      'Résultat : ' + contraText(g, contra) + '. C\'est absurde, donc ' + cellName(g, c) + ' ne peut pas valoir ' + d + '.';
+    const v = { c: cellName(g, c), d, contra: contraText(g, contra) };
+    const text = t('Supposons {c} = {d}.', v) + ' ' +
+      (links.length ? t('Alors {chain}.', { chain: links.join(t(', puis') + ' ') }) + ' ' : '') +
+      t('Résultat : {contra}. C\'est absurde, donc {c} ne peut pas valoir {d}.', v);
     return mk('contradiction', {
-      elim: [[c, d]], pattern: [c], digits: [d], chain, contra,
+      elim: [[c, d]], pattern: [c], digits: [d], chain, contra, contraText: v.contra,
       units: [g.units[g.boxOf[c]]],
-      hint1: 'Concentre-toi sur la case ' + cellName(g, c) + '.',
-      hint2: 'Suppose que ' + cellName(g, c) + ' vaut ' + d + ' et suis les conséquences jusqu\'au bout.',
+      hint1: t('Concentre-toi sur la case {c}.', v),
+      hint2: t('Suppose que {c} vaut {d} et suis les conséquences jusqu\'au bout.', v),
       text,
     });
   }
@@ -794,16 +807,16 @@
     const g = geometry(n);
     const base = makeState(n, vals, elims);
     const peer = g.peers[c].find((p) => base.vals[p] === d);
-    if (peer != null) return { verdict: 'clash', peer, text: 'il y a déjà un ' + d + ' en ' + cellName(g, peer) };
+    if (peer != null) return { verdict: 'clash', peer, text: t('il y a déjà un {d} en {c}', { d, c: cellName(g, peer) }) };
     // Faux par l'absurde ?
     const st = cloneState(base); placeIn(st, c, d);
     const r = propagate(st, 60);
     if (r.contra) return { verdict: 'false', step: absurdStep(g, c, d, r.chain, r.contra) };
     // Vrai et démontrable ?
-    if (base.cands[c] === bit(d)) return { verdict: 'true', how: 'naked', text: cellName(g, c) + ' n\'a plus que le ' + d + ' comme candidat.' };
+    if (base.cands[c] === bit(d)) return { verdict: 'true', how: 'naked', text: t('{c} n\'a plus que le {d} comme candidat.', { c: cellName(g, c), d }) };
     for (const u of g.units) {
       if (u.cells.indexOf(c) < 0) continue;
-      if (u.cells.every((x) => x === c || !(base.cands[x] & bit(d)))) return { verdict: 'true', how: 'hidden', text: 'le ' + d + ' n\'a pas d\'autre place que ' + cellName(g, c) + ' dans ' + unitName(u) + '.' };
+      if (u.cells.every((x) => x === c || !(base.cands[x] & bit(d)))) return { verdict: 'true', how: 'hidden', text: t('le {d} n\'a pas d\'autre place que {c} {uIn}.', Object.assign(unitVars(u), { d, c: cellName(g, c) })) };
     }
     const alts = digitsOf(base.cands[c]).filter((e) => e !== d);
     const proofs = [];

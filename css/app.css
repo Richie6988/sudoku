@@ -456,3 +456,6 @@ button.card:active { transform: scale(.985); }
 #scanPad .key { aspect-ratio: .8; }
 .cell.flag { box-shadow: inset 0 0 0 2px var(--hyp); }
 .cell.flag.sel { box-shadow: inset 0 0 0 2px var(--accent); }
+
+/* Choix de la langue */
+.lang-sel { font: inherit; font-weight: 600; color: var(--ink); background: var(--chip, rgba(127,127,127,.12)); border: 0; border-radius: 12px; padding: 8px 12px; max-width: 46%; }

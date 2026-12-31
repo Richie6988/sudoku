@@ -1,0 +1,372 @@
+# Textes de index.html (traduits au chargement par I18N.translateDOM)
+
+> Annuler@@undo
+en Undo
+es Deshacer
+de Rückgängig
+it Annulla
+pt Desfazer
+
+> Sudoku
+en Sudoku
+es Sudoku
+de Sudoku
+it Sudoku
+pt Sudoku
+
+> jours
+en days
+es días
+de Tage
+it giorni
+pt dias
+
+> grilles
+en puzzles
+es sudokus
+de Rätsel
+it griglie
+pt grades
+
+> XP
+en XP
+es XP
+de XP
+it XP
+pt XP
+
+> En cours ·
+en In progress ·
+es En curso ·
+de Laufend ·
+it In corso ·
+pt Em andamento ·
+
+> Blocs classiques
+en Classic boxes
+es Bloques clásicos
+de Klassische Blöcke
+it Blocchi classici
+pt Blocos clássicos
+
+> Importer une grille papier
+en Import a paper puzzle
+es Importar un sudoku en papel
+de Papierrätsel importieren
+it Importa una griglia di carta
+pt Importar uma grade de papel
+
+> Saisir un code de grille
+en Enter a puzzle code
+es Introducir un código de sudoku
+de Rätselcode eingeben
+it Inserisci un codice griglia
+pt Digitar um código de grade
+
+> déc.
+en Dec
+es dic.
+de Dez.
+it dic
+pt dez.
+
+> 9×9 · Moyen
+en 9×9 · Medium
+es 9×9 · Medio
+de 9×9 · Mittel
+it 9×9 · Medio
+pt 9×9 · Médio
+
+> XP ×1,5
+en XP ×1.5
+es XP ×1,5
+de XP ×1,5
+it XP ×1,5
+pt XP ×1,5
+
+> Académie
+en Academy
+es Academia
+de Akademie
+it Accademia
+pt Academia
+
+> Progrès
+en Progress
+es Progreso
+de Fortschritt
+it Progressi
+pt Progresso
+
+> Réglages
+en Settings
+es Ajustes
+de Einstellungen
+it Impostazioni
+pt Ajustes
+
+> Indices
+en Hints
+es Pistas
+de Tipps
+it Aiuti
+pt Dicas
+
+> Score
+en Score
+es Puntos
+de Punkte
+it Punteggio
+pt Pontos
+
+> Hypothèse
+en Guess
+es Hipótesis
+de Hypothese
+it Ipotesi
+pt Hipótese
+
+> Juger
+en Judge
+es Juzgar
+de Prüfen
+it Giudica
+pt Julgar
+
+> Notes
+en Notes
+es Notas
+de Notizen
+it Note
+pt Notas
+
+> OFF
+en OFF
+es OFF
+de OFF
+it OFF
+pt OFF
+
+> Sensei
+en Sensei
+es Sensei
+de Sensei
+it Sensei
+pt Sensei
+
+> Plus
+en More
+es Más
+de Mehr
+it Altro
+pt Mais
+
+> Importer une grille
+en Import a puzzle
+es Importar un sudoku
+de Rätsel importieren
+it Importa una griglia
+pt Importar uma grade
+
+> Photo ou saisie
+en Photo or manual entry
+es Foto o a mano
+de Foto oder Eingabe
+it Foto o inserimento
+pt Foto ou digitação
+
+> Pose la grille à plat, bien éclairée, et cadre-la en entier. La lecture se fait sur ton téléphone : rien n'est envoyé.
+en Lay the puzzle flat in good light and frame all of it. It's read on your phone: nothing is sent anywhere.
+es Coloca el sudoku plano, bien iluminado, y encuádralo entero. La lectura se hace en tu teléfono: no se envía nada.
+de Leg das Rätsel flach hin, gut beleuchtet, und fotografiere es ganz. Es wird auf deinem Handy gelesen: Nichts wird gesendet.
+it Appoggia la griglia in piano, ben illuminata, e inquadrala per intero. La lettura avviene sul tuo telefono: non viene inviato nulla.
+pt Coloque a grade plana, bem iluminada, e enquadre-a inteira. A leitura é feita no seu celular: nada é enviado.
+
+> Prendre une photo
+en Take a photo
+es Hacer una foto
+de Foto aufnehmen
+it Scatta una foto
+pt Tirar uma foto
+
+> Choisir une image
+en Choose an image
+es Elegir una imagen
+de Bild auswählen
+it Scegli un'immagine
+pt Escolher uma imagem
+
+> Saisir la grille à la main
+en Enter the puzzle by hand
+es Introducir el sudoku a mano
+de Rätsel von Hand eingeben
+it Inserisci la griglia a mano
+pt Digitar a grade à mão
+
+> Jouer cette grille
+en Play this puzzle
+es Jugar este sudoku
+de Dieses Rätsel spielen
+it Gioca questa griglia
+pt Jogar esta grade
+
+> Garder pour plus tard
+en Keep for later
+es Guardar para más tarde
+de Für später aufheben
+it Tieni per dopo
+pt Guardar para depois
+
+> 0 / 12 maîtrisées
+en 0 / 12 mastered
+es 0 / 12 dominadas
+de 0 / 12 gemeistert
+it 0 / 12 padroneggiate
+pt 0 / 12 dominadas
+
+> Chaque technique s'apprend en trois temps : la leçon, puis trois exercices réussis pour la maîtriser. Le coach en partie utilise exactement les mêmes techniques.
+en Each technique is learned in three steps: the lesson, then three successful exercises to master it. The in-game coach uses exactly the same techniques.
+es Cada técnica se aprende en tres pasos: la lección y luego tres ejercicios superados para dominarla. El coach de la partida usa exactamente las mismas técnicas.
+de Jede Technik lernst du in drei Schritten: die Lektion, dann drei bestandene Übungen, um sie zu meistern. Der Coach im Spiel nutzt genau dieselben Techniken.
+it Ogni tecnica si impara in tre tempi: la lezione, poi tre esercizi superati per padroneggiarla. Il coach in partita usa esattamente le stesse tecniche.
+pt Cada técnica se aprende em três etapas: a lição e depois três exercícios concluídos para dominá-la. O coach da partida usa exatamente as mesmas técnicas.
+
+> Technique
+en Technique
+es Técnica
+de Technik
+it Tecnica
+pt Técnica
+
+> Exercice
+en Exercise
+es Ejercicio
+de Übung
+it Esercizio
+pt Exercício
+
+> Indice
+en Hint
+es Pista
+de Tipp
+it Aiuto
+pt Dica
+
+> Exercice suivant
+en Next exercise
+es Siguiente ejercicio
+de Nächste Übung
+it Esercizio successivo
+pt Próximo exercício
+
+> Ton parcours
+en Your journey
+es Tu recorrido
+de Dein Weg
+it Il tuo percorso
+pt Sua trajetória
+
+> 0 XP
+en 0 XP
+es 0 XP
+de 0 XP
+it 0 XP
+pt 0 XP
+
+> Derniers temps
+en Recent times
+es Últimos tiempos
+de Letzte Zeiten
+it Tempi recenti
+pt Tempos recentes
+
+> Records
+en Records
+es Récords
+de Rekorde
+it Record
+pt Recordes
+
+> Badges
+en Badges
+es Insignias
+de Abzeichen
+it Badge
+pt Medalhas
+
+> Historique
+en History
+es Historial
+de Verlauf
+it Cronologia
+pt Histórico
+
+> Personnalisation
+en Customization
+es Personalización
+de Anpassung
+it Personalizzazione
+pt Personalização
+
+> Données
+en Data
+es Datos
+de Daten
+it Dati
+pt Dados
+
+> Tout est enregistré sur ce téléphone. Exporte une sauvegarde pour changer d'appareil.
+en Everything is saved on this phone. Export a backup to switch devices.
+es Todo se guarda en este teléfono. Exporta una copia para cambiar de dispositivo.
+de Alles wird auf diesem Handy gespeichert. Exportiere eine Sicherung, um das Gerät zu wechseln.
+it Tutto è salvato su questo telefono. Esporta un backup per cambiare dispositivo.
+pt Tudo fica salvo neste celular. Exporte um backup para trocar de aparelho.
+
+> Exporter
+en Export
+es Exportar
+de Exportieren
+it Esporta
+pt Exportar
+
+> Tout effacer
+en Erase everything
+es Borrarlo todo
+de Alles löschen
+it Cancella tutto
+pt Apagar tudo
+
+> Version 1.0
+en Version 1.0
+es Versión 1.0
+de Version 1.0
+it Versione 1.0
+pt Versão 1.0
+
+> Progression
+en Progress
+es Progreso
+de Fortschritt
+it Progressi
+pt Progresso
+
+> Retour
+en Back
+es Atrás
+de Zurück
+it Indietro
+pt Voltar
+
+> Pause
+en Pause
+es Pausa
+de Pause
+it Pausa
+pt Pausa
+
+> Fermer
+en Close
+es Cerrar
+de Schließen
+it Chiudi
+pt Fechar

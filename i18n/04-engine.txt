@@ -1,0 +1,484 @@
+# Moteur : explications des techniques (variables : {u} « la ligne 3 », {uIn} « dans la ligne 3 », {uOf} « de la ligne 3 »)
+
+> L{r}C{c}
+en R{r}C{c}
+es F{r}C{c}
+de Z{r}S{c}
+it R{r}C{c}
+pt L{r}C{c}
+
+> la ligne {n}
+en row {n}
+es la fila {n}
+de Zeile {n}
+it la riga {n}
+pt a linha {n}
+
+> dans la ligne {n}
+en in row {n}
+es en la fila {n}
+de in Zeile {n}
+it nella riga {n}
+pt na linha {n}
+
+> de la ligne {n}
+en of row {n}
+es de la fila {n}
+de aus Zeile {n}
+it della riga {n}
+pt da linha {n}
+
+> la colonne {n}
+en column {n}
+es la columna {n}
+de Spalte {n}
+it la colonna {n}
+pt a coluna {n}
+
+> dans la colonne {n}
+en in column {n}
+es en la columna {n}
+de in Spalte {n}
+it nella colonna {n}
+pt na coluna {n}
+
+> de la colonne {n}
+en of column {n}
+es de la columna {n}
+de aus Spalte {n}
+it della colonna {n}
+pt da coluna {n}
+
+> le bloc {n}
+en box {n}
+es el bloque {n}
+de Block {n}
+it il blocco {n}
+pt o bloco {n}
+
+> dans le bloc {n}
+en in box {n}
+es en el bloque {n}
+de in Block {n}
+it nel blocco {n}
+pt no bloco {n}
+
+> du bloc {n}
+en of box {n}
+es del bloque {n}
+de aus Block {n}
+it del blocco {n}
+pt do bloco {n}
+
+> {a} et {b}
+en {a} and {b}
+es {a} y {b}
+de {a} und {b}
+it {a} e {b}
+pt {a} e {b}
+
+> le {d} de {cells}
+en the {d} from {cells}
+es el {d} de {cells}
+de die {d} aus {cells}
+it il {d} da {cells}
+pt o {d} de {cells}
+
+> Singleton caché
+en Hidden Single
+es Único oculto
+de Versteckter Einer
+it Singolo nascosto
+pt Único oculto
+
+> Singleton nu
+en Naked Single
+es Único desnudo
+de Nackter Einer
+it Singolo nudo
+pt Único óbvio
+
+> Paire pointante
+en Pointing Pair
+es Pareja apuntadora
+de Zeigendes Paar
+it Coppia puntante
+pt Par apontador
+
+> Réduction bloc/ligne
+en Box/Line Reduction
+es Reducción bloque/línea
+de Block-Linien-Reduktion
+it Riduzione blocco/riga
+pt Redução bloco/linha
+
+> Paire nue
+en Naked Pair
+es Pareja desnuda
+de Nacktes Paar
+it Coppia nuda
+pt Par óbvio
+
+> Paire cachée
+en Hidden Pair
+es Pareja oculta
+de Verstecktes Paar
+it Coppia nascosta
+pt Par oculto
+
+> Triplet nu
+en Naked Triple
+es Trío desnudo
+de Nacktes Tripel
+it Tripla nuda
+pt Trio óbvio
+
+> Triplet caché
+en Hidden Triple
+es Trío oculto
+de Verstecktes Tripel
+it Tripla nascosta
+pt Trio oculto
+
+> Raisonnement par l'absurde
+en Proof by Contradiction
+es Reducción al absurdo
+de Widerspruchsbeweis
+it Ragionamento per assurdo
+pt Raciocínio por absurdo
+
+> Débutant
+en Beginner
+es Principiante
+de Anfänger
+it Principiante
+pt Iniciante
+
+> Facile
+en Easy
+es Fácil
+de Leicht
+it Facile
+pt Fácil
+
+> Moyen
+en Medium
+es Medio
+de Mittel
+it Medio
+pt Médio
+
+> Difficile
+en Hard
+es Difícil
+de Schwer
+it Difficile
+pt Difícil
+
+> Regarde {u}.
+en Look at {u}.
+es Mira {u}.
+de Schau dir {u} an.
+it Guarda {u}.
+pt Olhe {u}.
+
+> Un chiffre n'a qu'une seule place possible {uIn}.
+en A digit has only one possible place {uIn}.
+es Una cifra solo tiene un sitio posible {uIn}.
+de Eine Ziffer hat {uIn} nur einen möglichen Platz.
+it Una cifra ha un solo posto possibile {uIn}.
+pt Um número tem um único lugar possível {uIn}.
+
+> {uIn}, le {d} ne peut aller qu'en {c} : toutes les autres cases sont exclues par un {d} déjà présent sur leur ligne, leur colonne ou leur bloc.
+en {uIn}, the {d} can only go in {c}: every other cell is ruled out by a {d} already in its row, column or box.
+es {uIn}, el {d} solo puede ir en {c}: las demás casillas quedan descartadas por un {d} ya presente en su fila, su columna o su bloque.
+de {uIn} kann die {d} nur in {c} stehen: Alle anderen Felder sind durch eine {d} in ihrer Zeile, Spalte oder ihrem Block ausgeschlossen.
+it {uIn} il {d} può andare solo in {c}: tutte le altre caselle sono escluse da un {d} già presente nella loro riga, colonna o blocco.
+pt {uIn}, o {d} só pode ir em {c}: todas as outras casas são excluídas por um {d} já presente na linha, na coluna ou no bloco delas.
+
+> Regarde la case {c}.
+en Look at cell {c}.
+es Mira la casilla {c}.
+de Schau dir Feld {c} an.
+it Guarda la casella {c}.
+pt Olhe a casa {c}.
+
+> Une case n'a plus qu'un seul candidat possible.
+en One cell has only one possible candidate left.
+es A una casilla solo le queda un candidato posible.
+de Ein Feld hat nur noch einen möglichen Kandidaten.
+it Una casella ha un solo candidato possibile.
+pt Uma casa tem só um candidato possível.
+
+> La case {c} n'a plus qu'un seul candidat : {d}. Tous les autres chiffres sont exclus par sa ligne, sa colonne ou son bloc.
+en Cell {c} has only one candidate left: {d}. Every other digit is ruled out by its row, column or box.
+es A la casilla {c} solo le queda un candidato: {d}. Las demás cifras quedan descartadas por su fila, su columna o su bloque.
+de Feld {c} hat nur noch einen Kandidaten: {d}. Alle anderen Ziffern sind durch seine Zeile, Spalte oder seinen Block ausgeschlossen.
+it La casella {c} ha un solo candidato: {d}. Tutte le altre cifre sono escluse dalla sua riga, colonna o blocco.
+pt A casa {c} tem só um candidato: {d}. Todos os outros números são excluídos pela linha, coluna ou bloco dela.
+
+> Cherche deux cases {uOf} qui se partagent exactement deux candidats.
+en Look for two cells {uIn} that share exactly two candidates.
+es Busca dos casillas {uOf} que compartan exactamente dos candidatos.
+de Suche zwei Felder {uIn}, die sich genau zwei Kandidaten teilen.
+it Cerca due caselle {uOf} che condividono esattamente due candidati.
+pt Procure duas casas {uOf} que compartilham exatamente dois candidatos.
+
+> Cherche trois cases {uOf} qui se partagent exactement trois candidats.
+en Look for three cells {uIn} that share exactly three candidates.
+es Busca tres casillas {uOf} que compartan exactamente tres candidatos.
+de Suche drei Felder {uIn}, die sich genau drei Kandidaten teilen.
+it Cerca tre caselle {uOf} che condividono esattamente tre candidati.
+pt Procure três casas {uOf} que compartilham exatamente três candidatos.
+
+> {uIn}, les cases {cells} ne peuvent contenir que {digits}. Ces {k} chiffres leur sont donc réservés : on élimine {elim}.
+en {uIn}, cells {cells} can only hold {digits}. Those {k} digits are reserved for them: we eliminate {elim}.
+es {uIn}, las casillas {cells} solo pueden contener {digits}. Esas {k} cifras les están reservadas: eliminamos {elim}.
+de {uIn} können die Felder {cells} nur {digits} enthalten. Diese {k} Ziffern sind also für sie reserviert: Wir streichen {elim}.
+it {uIn} le caselle {cells} possono contenere solo {digits}. Queste {k} cifre sono quindi riservate a loro: eliminiamo {elim}.
+pt {uIn}, as casas {cells} só podem conter {digits}. Esses {k} números ficam reservados para elas: eliminamos {elim}.
+
+> {uIn}, {k} chiffres ne peuvent aller que dans les mêmes {k} cases.
+en {uIn}, {k} digits can only go in the same {k} cells.
+es {uIn}, {k} cifras solo pueden ir en las mismas {k} casillas.
+de {uIn} passen {k} Ziffern nur in dieselben {k} Felder.
+it {uIn} {k} cifre possono andare solo nelle stesse {k} caselle.
+pt {uIn}, {k} números só podem ir nas mesmas {k} casas.
+
+> {uIn}, les chiffres {digits} ne peuvent aller que dans {cells}. Ces cases leur sont réservées : on élimine leurs autres candidats ({elim}).
+en {uIn}, digits {digits} can only go in {cells}. Those cells are reserved for them: we eliminate their other candidates ({elim}).
+es {uIn}, las cifras {digits} solo pueden ir en {cells}. Esas casillas les están reservadas: eliminamos sus demás candidatos ({elim}).
+de {uIn} können die Ziffern {digits} nur in {cells} stehen. Diese Felder sind für sie reserviert: Wir streichen ihre übrigen Kandidaten ({elim}).
+it {uIn} le cifre {digits} possono andare solo in {cells}. Queste caselle sono riservate a loro: eliminiamo gli altri candidati ({elim}).
+pt {uIn}, os números {digits} só podem ir em {cells}. Essas casas ficam reservadas para eles: eliminamos os outros candidatos delas ({elim}).
+
+> Regarde le bloc {b}.
+en Look at box {b}.
+es Mira el bloque {b}.
+de Schau dir Block {b} an.
+it Guarda il blocco {b}.
+pt Olhe o bloco {b}.
+
+> Dans le bloc {b}, un chiffre est cantonné à une seule ligne.
+en In box {b}, a digit is confined to a single row.
+es En el bloque {b}, una cifra está confinada en una sola fila.
+de In Block {b} ist eine Ziffer auf eine einzige Zeile beschränkt.
+it Nel blocco {b} una cifra è confinata in una sola riga.
+pt No bloco {b}, um número está restrito a uma única linha.
+
+> Dans le bloc {b}, un chiffre est cantonné à une seule colonne.
+en In box {b}, a digit is confined to a single column.
+es En el bloque {b}, una cifra está confinada en una sola columna.
+de In Block {b} ist eine Ziffer auf eine einzige Spalte beschränkt.
+it Nel blocco {b} una cifra è confinata in una sola colonna.
+pt No bloco {b}, um número está restrito a uma única coluna.
+
+> Sur {u}, un chiffre est cantonné à un seul bloc.
+en {uIn}, a digit is confined to a single box.
+es {uIn}, una cifra está confinada en un solo bloque.
+de {uIn} ist eine Ziffer auf einen einzigen Block beschränkt.
+it {uIn} una cifra è confinata in un solo blocco.
+pt {uIn}, um número está restrito a um único bloco.
+
+> Regarde les lignes {bl}.
+en Look at rows {bl}.
+es Mira las filas {bl}.
+de Schau dir die Zeilen {bl} an.
+it Guarda le righe {bl}.
+pt Olhe as linhas {bl}.
+
+> Regarde les colonnes {bl}.
+en Look at columns {bl}.
+es Mira las columnas {bl}.
+de Schau dir die Spalten {bl} an.
+it Guarda le colonne {bl}.
+pt Olhe as colunas {bl}.
+
+> Cherche un {tech} sur les {d}.
+en Look for the {tech} pattern on the {d}s.
+es Busca un {tech} con los {d}.
+de Suche einen {tech} mit der {d}.
+it Cerca uno {tech} sui {d}.
+pt Procure um {tech} nos {d}.
+
+> Sur les lignes {bl}, le {d} n'est possible que dans les colonnes {cl}. Quelle que soit la répartition, ces colonnes recevront leur {d} sur ces lignes : on élimine {elim}.
+en In rows {bl}, the {d} is only possible in columns {cl}. Whatever the arrangement, those columns will get their {d} in these rows: we eliminate {elim}.
+es En las filas {bl}, el {d} solo es posible en las columnas {cl}. Sea cual sea el reparto, esas columnas recibirán su {d} en estas filas: eliminamos {elim}.
+de In den Zeilen {bl} ist die {d} nur in den Spalten {cl} möglich. Wie auch immer sie verteilt ist, diese Spalten erhalten ihre {d} in diesen Zeilen: Wir streichen {elim}.
+it Sulle righe {bl} il {d} è possibile solo nelle colonne {cl}. Comunque si distribuisca, quelle colonne avranno il loro {d} su queste righe: eliminiamo {elim}.
+pt Nas linhas {bl}, o {d} só é possível nas colunas {cl}. Seja qual for a distribuição, essas colunas vão receber o {d} nestas linhas: eliminamos {elim}.
+
+> Sur les colonnes {bl}, le {d} n'est possible que dans les lignes {cl}. Quelle que soit la répartition, ces lignes recevront leur {d} sur ces colonnes : on élimine {elim}.
+en In columns {bl}, the {d} is only possible in rows {cl}. Whatever the arrangement, those rows will get their {d} in these columns: we eliminate {elim}.
+es En las columnas {bl}, el {d} solo es posible en las filas {cl}. Sea cual sea el reparto, esas filas recibirán su {d} en estas columnas: eliminamos {elim}.
+de In den Spalten {bl} ist die {d} nur in den Zeilen {cl} möglich. Wie auch immer sie verteilt ist, diese Zeilen erhalten ihre {d} in diesen Spalten: Wir streichen {elim}.
+it Sulle colonne {bl} il {d} è possibile solo nelle righe {cl}. Comunque si distribuisca, quelle righe avranno il loro {d} su queste colonne: eliminiamo {elim}.
+pt Nas colunas {bl}, o {d} só é possível nas linhas {cl}. Seja qual for a distribuição, essas linhas vão receber o {d} nestas colunas: eliminamos {elim}.
+
+> Concentre-toi sur les cases à deux candidats autour de {p}.
+en Focus on the two-candidate cells around {p}.
+es Céntrate en las casillas con dos candidatos alrededor de {p}.
+de Konzentriere dich auf die Felder mit zwei Kandidaten rund um {p}.
+it Concentrati sulle caselle con due candidati attorno a {p}.
+pt Concentre-se nas casas com dois candidatos em volta de {p}.
+
+> Cherche un XY-Wing pivotant sur {p}.
+en Look for an XY-Wing pivoting on {p}.
+es Busca un XY-Wing con pivote en {p}.
+de Suche einen XY-Wing mit Angelpunkt {p}.
+it Cerca un XY-Wing con perno in {p}.
+pt Procure um XY-Wing com pivô em {p}.
+
+> Le pivot {p} vaut {x} ou {y}. Ses deux ailes {a} et {b} contiennent chacune un de ces chiffres et le {z}. Dans tous les cas, l'une des deux ailes vaudra {z} : toute case qui voit les deux ailes ne peut pas être {z}. On élimine {elim}.
+en The pivot {p} is {x} or {y}. Its two wings {a} and {b} each hold one of those digits plus {z}. Either way, one of the two wings will be {z}: any cell that sees both wings can't be {z}. We eliminate {elim}.
+es El pivote {p} vale {x} o {y}. Sus dos alas {a} y {b} contienen cada una una de esas cifras y el {z}. En cualquier caso, una de las dos alas valdrá {z}: ninguna casilla que vea las dos alas puede ser {z}. Eliminamos {elim}.
+de Der Angelpunkt {p} ist {x} oder {y}. Seine beiden Flügel {a} und {b} enthalten je eine dieser Ziffern und die {z}. So oder so ist einer der Flügel {z}: Kein Feld, das beide Flügel sieht, kann {z} sein. Wir streichen {elim}.
+it Il perno {p} vale {x} o {y}. Le sue due ali {a} e {b} contengono ciascuna una di queste cifre e il {z}. In ogni caso una delle due ali varrà {z}: nessuna casella che vede entrambe le ali può essere {z}. Eliminiamo {elim}.
+pt O pivô {p} vale {x} ou {y}. Suas duas asas {a} e {b} contêm cada uma um desses números e o {z}. Em qualquer caso, uma das duas asas será {z}: nenhuma casa que vê as duas asas pode ser {z}. Eliminamos {elim}.
+
+> Regarde la case à trois candidats {p} et ses voisines.
+en Look at the three-candidate cell {p} and its neighbors.
+es Mira la casilla de tres candidatos {p} y sus vecinas.
+de Schau dir das Feld mit drei Kandidaten {p} und seine Nachbarn an.
+it Guarda la casella con tre candidati {p} e le sue vicine.
+pt Olhe a casa com três candidatos {p} e suas vizinhas.
+
+> Cherche un XYZ-Wing pivotant sur {p}.
+en Look for an XYZ-Wing pivoting on {p}.
+es Busca un XYZ-Wing con pivote en {p}.
+de Suche einen XYZ-Wing mit Angelpunkt {p}.
+it Cerca un XYZ-Wing con perno in {p}.
+pt Procure um XYZ-Wing com pivô em {p}.
+
+> Le pivot {p} ({digits}) et ses ailes {a} et {b} contiennent tous le {z}, et l'un des trois vaudra forcément {z}. Une case qui voit les trois ne peut donc pas être {z} : on élimine {elim}.
+en The pivot {p} ({digits}) and its wings {a} and {b} all hold {z}, and one of the three must be {z}. So a cell that sees all three can't be {z}: we eliminate {elim}.
+es El pivote {p} ({digits}) y sus alas {a} y {b} contienen todos el {z}, y uno de los tres valdrá {z} sin remedio. Una casilla que vea los tres no puede ser {z}: eliminamos {elim}.
+de Der Angelpunkt {p} ({digits}) und seine Flügel {a} und {b} enthalten alle die {z}, und eines der drei Felder muss {z} sein. Ein Feld, das alle drei sieht, kann also nicht {z} sein: Wir streichen {elim}.
+it Il perno {p} ({digits}) e le sue ali {a} e {b} contengono tutti il {z}, e uno dei tre varrà per forza {z}. Una casella che li vede tutti e tre non può quindi essere {z}: eliminiamo {elim}.
+pt O pivô {p} ({digits}) e suas asas {a} e {b} contêm o {z}, e uma das três será obrigatoriamente {z}. Uma casa que vê as três não pode ser {z}: eliminamos {elim}.
+
+> la case {c} n'a plus aucun candidat
+en cell {c} has no candidates left
+es la casilla {c} se queda sin candidatos
+de Feld {c} hat keinen Kandidaten mehr
+it la casella {c} non ha più candidati
+pt a casa {c} fica sem nenhum candidato
+
+> il y a deux {d} {uIn}
+en there are two {d}s {uIn}
+es hay dos {d} {uIn}
+de es gibt {uIn} zweimal die {d}
+it ci sono due {d} {uIn}
+pt há dois {d} {uIn}
+
+> le {d} n'a plus aucune place {uIn}
+en the {d} has nowhere left to go {uIn}
+es el {d} ya no tiene sitio {uIn}
+de die {d} hat {uIn} keinen Platz mehr
+it il {d} non ha più posto {uIn}
+pt o {d} não tem mais lugar {uIn}
+
+> {c} = {d} (dernier candidat)
+en {c} = {d} (last candidate)
+es {c} = {d} (último candidato)
+de {c} = {d} (letzter Kandidat)
+it {c} = {d} (ultimo candidato)
+pt {c} = {d} (último candidato)
+
+> {c} = {d} (seule place {uIn})
+en {c} = {d} (only place {uIn})
+es {c} = {d} (único sitio {uIn})
+de {c} = {d} (einziger Platz {uIn})
+it {c} = {d} (unico posto {uIn})
+pt {c} = {d} (único lugar {uIn})
+
+> Supposons {c} = {d}.
+en Suppose {c} = {d}.
+es Supongamos {c} = {d}.
+de Angenommen, {c} = {d}.
+it Supponiamo {c} = {d}.
+pt Suponha {c} = {d}.
+
+> Alors {chain}.
+en Then {chain}.
+es Entonces {chain}.
+de Dann {chain}.
+it Allora {chain}.
+pt Então {chain}.
+
+> , puis
+en , then
+es , luego
+de , dann
+it , poi
+pt , depois
+
+> Résultat : {contra}. C'est absurde, donc {c} ne peut pas valoir {d}.
+en Result: {contra}. That's impossible, so {c} can't be {d}.
+es Resultado: {contra}. Es absurdo, así que {c} no puede valer {d}.
+de Ergebnis: {contra}. Das ist unmöglich, also kann {c} nicht {d} sein.
+it Risultato: {contra}. È assurdo, quindi {c} non può valere {d}.
+pt Resultado: {contra}. É absurdo, então {c} não pode ser {d}.
+
+> Concentre-toi sur la case {c}.
+en Focus on cell {c}.
+es Céntrate en la casilla {c}.
+de Konzentriere dich auf Feld {c}.
+it Concentrati sulla casella {c}.
+pt Concentre-se na casa {c}.
+
+> Suppose que {c} vaut {d} et suis les conséquences jusqu'au bout.
+en Suppose {c} is {d} and follow the consequences all the way.
+es Supón que {c} vale {d} y sigue las consecuencias hasta el final.
+de Nimm an, {c} ist {d}, und verfolge die Folgen bis zum Ende.
+it Supponi che {c} valga {d} e segui le conseguenze fino in fondo.
+pt Suponha que {c} seja {d} e siga as consequências até o fim.
+
+> il y a déjà un {d} en {c}
+en there's already a {d} in {c}
+es ya hay un {d} en {c}
+de in {c} steht schon eine {d}
+it c'è già un {d} in {c}
+pt já existe um {d} em {c}
+
+> {c} n'a plus que le {d} comme candidat.
+en {c} has only the {d} left as a candidate.
+es A {c} solo le queda el {d} como candidato.
+de {c} hat nur noch die {d} als Kandidaten.
+it {c} ha solo il {d} come candidato.
+pt {c} só tem o {d} como candidato.
+
+> le {d} n'a pas d'autre place que {c} {uIn}.
+en the {d} has no other place than {c} {uIn}.
+es el {d} no tiene otro sitio que {c} {uIn}.
+de die {d} hat {uIn} keinen anderen Platz als {c}.
+it il {d} non ha altro posto che {c} {uIn}.
+pt o {d} não tem outro lugar além de {c} {uIn}.
+
+> Dans le bloc {b}, le {d} ne peut se trouver que sur {l} ({cells}). Le {d} {lOf} sera donc dans ce bloc : on l'élimine du reste de la ligne ({elim}).
+en In box {b}, the {d} can only be {lIn} ({cells}). So the {d} {lOf} will be in this box: we eliminate it from the rest of the row ({elim}).
+es En el bloque {b}, el {d} solo puede estar {lIn} ({cells}). Así que el {d} {lOf} estará en este bloque: lo eliminamos del resto de la fila ({elim}).
+de In Block {b} kann die {d} nur {lIn} stehen ({cells}). Die {d} {lOf} liegt also in diesem Block: Wir streichen sie im Rest der Zeile ({elim}).
+it Nel blocco {b} il {d} può trovarsi solo {lIn} ({cells}). Il {d} {lOf} sarà quindi in questo blocco: lo eliminiamo dal resto della riga ({elim}).
+pt No bloco {b}, o {d} só pode estar {lIn} ({cells}). Então o {d} {lOf} estará neste bloco: ele é eliminado do resto da linha ({elim}).
+
+> Dans le bloc {b}, le {d} ne peut se trouver que sur {l} ({cells}). Le {d} {lOf} sera donc dans ce bloc : on l'élimine du reste de la colonne ({elim}).
+en In box {b}, the {d} can only be {lIn} ({cells}). So the {d} {lOf} will be in this box: we eliminate it from the rest of the column ({elim}).
+es En el bloque {b}, el {d} solo puede estar {lIn} ({cells}). Así que el {d} {lOf} estará en este bloque: lo eliminamos del resto de la columna ({elim}).
+de In Block {b} kann die {d} nur {lIn} stehen ({cells}). Die {d} {lOf} liegt also in diesem Block: Wir streichen sie im Rest der Spalte ({elim}).
+it Nel blocco {b} il {d} può trovarsi solo {lIn} ({cells}). Il {d} {lOf} sarà quindi in questo blocco: lo eliminiamo dal resto della colonna ({elim}).
+pt No bloco {b}, o {d} só pode estar {lIn} ({cells}). Então o {d} {lOf} estará neste bloco: ele é eliminado do resto da coluna ({elim}).
+
+> Sur {u}, le {d} ne peut se trouver que dans le bloc {b} ({cells}). Le {d} de ce bloc sera donc sur cette ligne : on l'élimine des autres cases du bloc ({elim}).
+en {uIn}, the {d} can only be in box {b} ({cells}). So that box's {d} will be on this row: we eliminate it from the box's other cells ({elim}).
+es {uIn}, el {d} solo puede estar en el bloque {b} ({cells}). Así que el {d} de ese bloque estará en esta fila: lo eliminamos de las demás casillas del bloque ({elim}).
+de {uIn} kann die {d} nur in Block {b} stehen ({cells}). Die {d} dieses Blocks liegt also in dieser Zeile: Wir streichen sie in den übrigen Feldern des Blocks ({elim}).
+it {uIn} il {d} può trovarsi solo nel blocco {b} ({cells}). Il {d} di quel blocco sarà quindi su questa riga: lo eliminiamo dalle altre caselle del blocco ({elim}).
+pt {uIn}, o {d} só pode estar no bloco {b} ({cells}). Então o {d} desse bloco estará nesta linha: ele é eliminado das outras casas do bloco ({elim}).
+
+> Sur {u}, le {d} ne peut se trouver que dans le bloc {b} ({cells}). Le {d} de ce bloc sera donc sur cette colonne : on l'élimine des autres cases du bloc ({elim}).
+en {uIn}, the {d} can only be in box {b} ({cells}). So that box's {d} will be in this column: we eliminate it from the box's other cells ({elim}).
+es {uIn}, el {d} solo puede estar en el bloque {b} ({cells}). Así que el {d} de ese bloque estará en esta columna: lo eliminamos de las demás casillas del bloque ({elim}).
+de {uIn} kann die {d} nur in Block {b} stehen ({cells}). Die {d} dieses Blocks liegt also in dieser Spalte: Wir streichen sie in den übrigen Feldern des Blocks ({elim}).
+it {uIn} il {d} può trovarsi solo nel blocco {b} ({cells}). Il {d} di quel blocco sarà quindi in questa colonna: lo eliminiamo dalle altre caselle del blocco ({elim}).
+pt {uIn}, o {d} só pode estar no bloco {b} ({cells}). Então o {d} desse bloco estará nesta coluna: ele é eliminado das outras casas do bloco ({elim}).
