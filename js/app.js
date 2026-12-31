@@ -131,6 +131,7 @@
     if (push !== false) history.pushState({ s: name }, '', '#' + name);
     window.scrollTo(0, 0);
     if (onShow[name]) onShow[name]();
+    HOOK('screen', name);
   }
   window.addEventListener('popstate', (e) => {
     closeModal(); closeMenu();
@@ -1794,6 +1795,7 @@
       return false;
     },
     say: (...a) => say(...a), closeCoach: () => closeCoach(), toast: (...a) => toast(...a), confirm: (...a) => confirmBox(...a),
+    screen: () => current, refresh: () => { if (current && onShow[current]) onShow[current](); },
     version: VERSION,
   };
   const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
